@@ -44,19 +44,25 @@ def load_maps(input_dir, pdb_filter=None):
     pred_map = {}
     actual_map = {}
 
-    for path in Path(input_dir).glob("*.npy"):
+    # Both formats remain supported, but a modern explicit name must win when
+    # stale legacy and current outputs describe the same frame/chain.
+    for path in sorted(Path(input_dir).glob("*.npy")):
         pred_entry = parse_entry(path, "pred")
         if pred_entry is not None:
-            frame, chain, pdb_name, _style = pred_entry
+            frame, chain, pdb_name, style = pred_entry
             if pdb_filter is None or pdb_name == pdb_filter:
-                pred_map[(frame, chain)] = path
+                key = (frame, chain)
+                if key not in pred_map or style == "modern":
+                    pred_map[key] = path
             continue
 
         actual_entry = parse_entry(path, "actual")
         if actual_entry is not None:
-            frame, chain, pdb_name, _style = actual_entry
+            frame, chain, pdb_name, style = actual_entry
             if pdb_filter is None or pdb_name == pdb_filter:
-                actual_map[(frame, chain)] = path
+                key = (frame, chain)
+                if key not in actual_map or style == "modern":
+                    actual_map[key] = path
 
     return pred_map, actual_map
 

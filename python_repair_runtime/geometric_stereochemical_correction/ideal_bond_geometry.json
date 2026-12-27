@@ -1,0 +1,3307 @@
+{
+  "source": "CCP4 monomer dictionary geometric reference values; not force-field energy parameters",
+  "residues": {
+    "ALA": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.483,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.531,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.513,
+          "esd_A": 0.0158
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.72
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.927
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.515
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.191
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.191
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.618
+        }
+      ],
+      "source_sha256": "5ebdeb4b6dc8c3b24af5a2cecc106066c2306913623c3b2ff275aca5c77a9500"
+    },
+    "ARG": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.522,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD"
+          ],
+          "length_A": 1.521,
+          "esd_A": 0.02
+        },
+        {
+          "atoms": [
+            "CD",
+            "NE"
+          ],
+          "length_A": 1.467,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "NE",
+            "CZ"
+          ],
+          "length_A": 1.327,
+          "esd_A": 0.0153
+        },
+        {
+          "atoms": [
+            "CZ",
+            "NH1"
+          ],
+          "length_A": 1.321,
+          "esd_A": 0.0134
+        },
+        {
+          "atoms": [
+            "CZ",
+            "NH2"
+          ],
+          "length_A": 1.321,
+          "esd_A": 0.0134
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.44
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.059
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 114.16
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD"
+          ],
+          "degrees": 112.025
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "NE"
+          ],
+          "degrees": 112.275
+        },
+        {
+          "atoms": [
+            "CD",
+            "NE",
+            "CZ"
+          ],
+          "degrees": 124.614
+        },
+        {
+          "atoms": [
+            "NE",
+            "CZ",
+            "NH1"
+          ],
+          "degrees": 120.032
+        },
+        {
+          "atoms": [
+            "NE",
+            "CZ",
+            "NH2"
+          ],
+          "degrees": 120.032
+        },
+        {
+          "atoms": [
+            "NH1",
+            "CZ",
+            "NH2"
+          ],
+          "degrees": 119.937
+        }
+      ],
+      "source_sha256": "695c912702f54f4c1c70e77d19a856fe8efb5c1324c4d920fe7db2e2b4c93214"
+    },
+    "ASN": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.49,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.525,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.51,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "OD1"
+          ],
+          "length_A": 1.236,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "ND2"
+          ],
+          "length_A": 1.325,
+          "esd_A": 0.01
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.558
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.904
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 112.193
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "OD1"
+          ],
+          "degrees": 120.239
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "ND2"
+          ],
+          "degrees": 117.18
+        },
+        {
+          "atoms": [
+            "OD1",
+            "CG",
+            "ND2"
+          ],
+          "degrees": 122.581
+        }
+      ],
+      "source_sha256": "65fe58e5c9235c2d849c45d36ff9a14c3e5c0641c54a09aeea55327d1cf58a8f"
+    },
+    "ASP": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.49,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.521,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.522,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "OD1"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        },
+        {
+          "atoms": [
+            "CG",
+            "OD2"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.4
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 112.421
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 115.436
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "OD1"
+          ],
+          "degrees": 117.985
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "OD2"
+          ],
+          "degrees": 117.985
+        },
+        {
+          "atoms": [
+            "OD1",
+            "CG",
+            "OD2"
+          ],
+          "degrees": 124.031
+        }
+      ],
+      "source_sha256": "417bcbfba108064da72e35dfffef1761c1a88d763d1326cda78db0d60eb5c258"
+    },
+    "CYS": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.524,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "SG"
+          ],
+          "length_A": 1.812,
+          "esd_A": 0.0101
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.504
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.927
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.126
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.126
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.126
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.747
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "SG"
+          ],
+          "degrees": 113.492
+        }
+      ],
+      "source_sha256": "b3fd383a1a9cb284ab7258ef5f90d84b9180189a5b8b7ecdc5ebac318bab82c8"
+    },
+    "GLN": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.529,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.525,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD"
+          ],
+          "length_A": 1.513,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD",
+            "OE1"
+          ],
+          "length_A": 1.236,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD",
+            "NE2"
+          ],
+          "length_A": 1.325,
+          "esd_A": 0.01
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.44
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.059
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 113.998
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD"
+          ],
+          "degrees": 113.265
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "OE1"
+          ],
+          "degrees": 121.487
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "NE2"
+          ],
+          "degrees": 116.074
+        },
+        {
+          "atoms": [
+            "OE1",
+            "CD",
+            "NE2"
+          ],
+          "degrees": 122.439
+        }
+      ],
+      "source_sha256": "395bb28f4946135c195817c6b567d9360bb2ee7cf40ed4528d2f39fe6bdfd66f"
+    },
+    "GLU": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.529,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.526,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD"
+          ],
+          "length_A": 1.518,
+          "esd_A": 0.0135
+        },
+        {
+          "atoms": [
+            "CD",
+            "OE1"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        },
+        {
+          "atoms": [
+            "CD",
+            "OE2"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.44
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.059
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 113.294
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD"
+          ],
+          "degrees": 114.14
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "OE1"
+          ],
+          "degrees": 118.251
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "OE2"
+          ],
+          "degrees": 118.251
+        },
+        {
+          "atoms": [
+            "OE1",
+            "CD",
+            "OE2"
+          ],
+          "degrees": 123.498
+        }
+      ],
+      "source_sha256": "bcb6406f28bfa3bd6b43e40ada7b3f0985173bff8b4347093a2039745bb6bac5"
+    },
+    "GLY": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.476,
+          "esd_A": 0.0106
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.517,
+          "esd_A": 0.0121
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.249,
+          "esd_A": 0.0161
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 111.292
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.08
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.08
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.839
+        }
+      ],
+      "source_sha256": "f58787369bcdfef451870724f8a60734d8a6f7fa115d07f6905a82f8de8e56b9"
+    },
+    "HIS": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.489,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.0104
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.493,
+          "esd_A": 0.0146
+        },
+        {
+          "atoms": [
+            "CG",
+            "ND1"
+          ],
+          "length_A": 1.378,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2"
+          ],
+          "length_A": 1.338,
+          "esd_A": 0.0174
+        },
+        {
+          "atoms": [
+            "ND1",
+            "CE1"
+          ],
+          "length_A": 1.326,
+          "esd_A": 0.0133
+        },
+        {
+          "atoms": [
+            "CD2",
+            "NE2"
+          ],
+          "length_A": 1.371,
+          "esd_A": 0.0154
+        },
+        {
+          "atoms": [
+            "CE1",
+            "NE2"
+          ],
+          "length_A": 1.316,
+          "esd_A": 0.0157
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.292
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.573
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.874
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.058
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.058
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.883
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 113.931
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "ND1"
+          ],
+          "degrees": 122.94
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 131.173
+        },
+        {
+          "atoms": [
+            "ND1",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 105.887
+        },
+        {
+          "atoms": [
+            "CG",
+            "ND1",
+            "CE1"
+          ],
+          "degrees": 109.313
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2",
+            "NE2"
+          ],
+          "degrees": 107.589
+        },
+        {
+          "atoms": [
+            "ND1",
+            "CE1",
+            "NE2"
+          ],
+          "degrees": 108.287
+        },
+        {
+          "atoms": [
+            "CD2",
+            "NE2",
+            "CE1"
+          ],
+          "degrees": 108.93
+        }
+      ],
+      "source_sha256": "4a278d233619716c970678b313cb6c10edf252044128cac0e3106fee78de4b3b"
+    },
+    "ILE": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.495,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.54,
+          "esd_A": 0.0102
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG1"
+          ],
+          "length_A": 1.529,
+          "esd_A": 0.02
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG2"
+          ],
+          "length_A": 1.529,
+          "esd_A": 0.0119
+        },
+        {
+          "atoms": [
+            "CG1",
+            "CD1"
+          ],
+          "length_A": 1.518,
+          "esd_A": 0.0129
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 108.738
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.837
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.703
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.69
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG1"
+          ],
+          "degrees": 111.638
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 110.951
+        },
+        {
+          "atoms": [
+            "CG1",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 111.728
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG1",
+            "CD1"
+          ],
+          "degrees": 114.066
+        }
+      ],
+      "source_sha256": "0b69876d4631eddb1f82b478e8865165e88dbcca9bdf1b277ff3aa3e3da200d6"
+    },
+    "LEU": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.528,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.532,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1"
+          ],
+          "length_A": 1.519,
+          "esd_A": 0.02
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2"
+          ],
+          "length_A": 1.519,
+          "esd_A": 0.02
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.859
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.627
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 115.973
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD1"
+          ],
+          "degrees": 110.898
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 110.898
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 110.647
+        }
+      ],
+      "source_sha256": "f030253b830dd6e9391933e271369bb21f29fb6d3b96a473e1fc899efa269597"
+    },
+    "LYS": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.523,
+          "esd_A": 0.0189
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD"
+          ],
+          "length_A": 1.524,
+          "esd_A": 0.0122
+        },
+        {
+          "atoms": [
+            "CD",
+            "CE"
+          ],
+          "length_A": 1.496,
+          "esd_A": 0.02
+        },
+        {
+          "atoms": [
+            "CE",
+            "NZ"
+          ],
+          "length_A": 1.465,
+          "esd_A": 0.013
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.44
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.059
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 115.148
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD"
+          ],
+          "degrees": 113.403
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD",
+            "CE"
+          ],
+          "degrees": 112.541
+        },
+        {
+          "atoms": [
+            "CD",
+            "CE",
+            "NZ"
+          ],
+          "degrees": 111.716
+        }
+      ],
+      "source_sha256": "ecd69367cf7219405ea550a19bd806a370fb4e8fefe0b7f29ee9b899af2d18f3"
+    },
+    "MET": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.0113
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.533,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.517,
+          "esd_A": 0.0186
+        },
+        {
+          "atoms": [
+            "CG",
+            "SD"
+          ],
+          "length_A": 1.804,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "SD",
+            "CE"
+          ],
+          "length_A": 1.798,
+          "esd_A": 0.01
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.258
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.97
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.608
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.148
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.704
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 113.978
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "SD"
+          ],
+          "degrees": 112.846
+        },
+        {
+          "atoms": [
+            "CG",
+            "SD",
+            "CE"
+          ],
+          "degrees": 100.693
+        }
+      ],
+      "source_sha256": "12ce4fff0331eb186bf679c5f875b929d329689bc19f7b214111c8e56ba91b4f"
+    },
+    "PHE": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.489,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.531,
+          "esd_A": 0.0171
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.532,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.523,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1"
+          ],
+          "length_A": 1.39,
+          "esd_A": 0.0116
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2"
+          ],
+          "length_A": 1.39,
+          "esd_A": 0.0116
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CE1"
+          ],
+          "length_A": 1.386,
+          "esd_A": 0.0131
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2"
+          ],
+          "length_A": 1.386,
+          "esd_A": 0.0131
+        },
+        {
+          "atoms": [
+            "CE1",
+            "CZ"
+          ],
+          "length_A": 1.376,
+          "esd_A": 0.0151
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CZ"
+          ],
+          "length_A": 1.376,
+          "esd_A": 0.0151
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.085
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.965
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.98
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.219
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.219
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.562
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 114.693
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD1"
+          ],
+          "degrees": 120.965
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 120.965
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 118.071
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1",
+            "CE1"
+          ],
+          "degrees": 120.673
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2",
+            "CE2"
+          ],
+          "degrees": 120.673
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CE1",
+            "CZ"
+          ],
+          "degrees": 120.297
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2",
+            "CZ"
+          ],
+          "degrees": 120.297
+        },
+        {
+          "atoms": [
+            "CE1",
+            "CZ",
+            "CE2"
+          ],
+          "degrees": 119.995
+        }
+      ],
+      "source_sha256": "d3bd81c6d2a5bfa420f2b5bd6adbb9011ba5bc29d1c07dbeff3b436c879826c1"
+    },
+    "PRO": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.496,
+          "esd_A": 0.0142
+        },
+        {
+          "atoms": [
+            "N",
+            "CD"
+          ],
+          "length_A": 1.499,
+          "esd_A": 0.0135
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.525,
+          "esd_A": 0.0103
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.526,
+          "esd_A": 0.0157
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.252,
+          "esd_A": 0.0117
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.252,
+          "esd_A": 0.0117
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.516,
+          "esd_A": 0.0179
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD"
+          ],
+          "length_A": 1.497,
+          "esd_A": 0.02
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "CA",
+            "N",
+            "CD"
+          ],
+          "degrees": 107.978
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 110.397
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 103.994
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 113.159
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 116.979
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 116.979
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 126.043
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 101.701
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD"
+          ],
+          "degrees": 105.541
+        },
+        {
+          "atoms": [
+            "N",
+            "CD",
+            "CG"
+          ],
+          "degrees": 104.386
+        }
+      ],
+      "source_sha256": "1f25a8aad297357274cbd1dda5a756499d647773f54923abb06d7faa78ead689"
+    },
+    "SER": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.487,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.536,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.508,
+          "esd_A": 0.019
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "OG"
+          ],
+          "length_A": 1.421,
+          "esd_A": 0.0108
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.839
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.152
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.3
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.199
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.189
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.593
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "OG"
+          ],
+          "degrees": 110.934
+        }
+      ],
+      "source_sha256": "a40023a7688f853c033bb10a082ea56735d37a15f2e8e65d6134f8ffc93f2d7f"
+    },
+    "THR": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.48,
+          "esd_A": 0.0122
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.515,
+          "esd_A": 0.0129
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.528,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "OG1"
+          ],
+          "length_A": 1.424,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG2"
+          ],
+          "length_A": 1.518,
+          "esd_A": 0.01
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.121
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.645
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.778
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.098
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.098
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.804
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "OG1"
+          ],
+          "degrees": 105.245
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 112.544
+        },
+        {
+          "atoms": [
+            "OG1",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 109.974
+        }
+      ],
+      "source_sha256": "e5aaedccbca2b2679ac7a66c4ec96a34894760fbf46cccb01b2ced772bf59c35"
+    },
+    "TRP": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.486,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.532,
+          "esd_A": 0.0129
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.535,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.506,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1"
+          ],
+          "length_A": 1.364,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2"
+          ],
+          "length_A": 1.445,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD1",
+            "NE1"
+          ],
+          "length_A": 1.369,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2"
+          ],
+          "length_A": 1.412,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE3"
+          ],
+          "length_A": 1.399,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "NE1",
+            "CE2"
+          ],
+          "length_A": 1.37,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CZ2"
+          ],
+          "length_A": 1.393,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CE3",
+            "CZ3"
+          ],
+          "length_A": 1.377,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CZ2",
+            "CH2"
+          ],
+          "length_A": 1.376,
+          "esd_A": 0.0101
+        },
+        {
+          "atoms": [
+            "CZ3",
+            "CH2"
+          ],
+          "length_A": 1.394,
+          "esd_A": 0.012
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.79
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 110.346
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.156
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.691
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 113.87
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD1"
+          ],
+          "degrees": 126.94
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 126.837
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 106.223
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1",
+            "NE1"
+          ],
+          "degrees": 110.303
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2",
+            "CE2"
+          ],
+          "degrees": 106.978
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2",
+            "CE3"
+          ],
+          "degrees": 134.327
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CD2",
+            "CE3"
+          ],
+          "degrees": 118.695
+        },
+        {
+          "atoms": [
+            "CD1",
+            "NE1",
+            "CE2"
+          ],
+          "degrees": 109.057
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2",
+            "NE1"
+          ],
+          "degrees": 107.438
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2",
+            "CZ2"
+          ],
+          "degrees": 122.273
+        },
+        {
+          "atoms": [
+            "NE1",
+            "CE2",
+            "CZ2"
+          ],
+          "degrees": 130.289
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE3",
+            "CZ3"
+          ],
+          "degrees": 118.811
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CZ2",
+            "CH2"
+          ],
+          "degrees": 117.418
+        },
+        {
+          "atoms": [
+            "CE3",
+            "CZ3",
+            "CH2"
+          ],
+          "degrees": 121.228
+        },
+        {
+          "atoms": [
+            "CZ2",
+            "CH2",
+            "CZ3"
+          ],
+          "degrees": 121.574
+        }
+      ],
+      "source_sha256": "27f3f385e7773758f23444a2e695d90584661af121f4373aea219fc98102826a"
+    },
+    "TYR": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.489,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.531,
+          "esd_A": 0.0171
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.532,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG"
+          ],
+          "length_A": 1.523,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1"
+          ],
+          "length_A": 1.39,
+          "esd_A": 0.0116
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2"
+          ],
+          "length_A": 1.39,
+          "esd_A": 0.0116
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CE1"
+          ],
+          "length_A": 1.385,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2"
+          ],
+          "length_A": 1.385,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CE1",
+            "CZ"
+          ],
+          "length_A": 1.383,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CZ"
+          ],
+          "length_A": 1.383,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CZ",
+            "OH"
+          ],
+          "length_A": 1.365,
+          "esd_A": 0.0137
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 109.085
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 109.965
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.98
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.219
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.219
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.562
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG"
+          ],
+          "degrees": 114.693
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD1"
+          ],
+          "degrees": 121.06
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 121.06
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CG",
+            "CD2"
+          ],
+          "degrees": 117.879
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD1",
+            "CE1"
+          ],
+          "degrees": 121.468
+        },
+        {
+          "atoms": [
+            "CG",
+            "CD2",
+            "CE2"
+          ],
+          "degrees": 121.468
+        },
+        {
+          "atoms": [
+            "CD1",
+            "CE1",
+            "CZ"
+          ],
+          "degrees": 119.794
+        },
+        {
+          "atoms": [
+            "CD2",
+            "CE2",
+            "CZ"
+          ],
+          "degrees": 119.794
+        },
+        {
+          "atoms": [
+            "CE1",
+            "CZ",
+            "CE2"
+          ],
+          "degrees": 119.597
+        },
+        {
+          "atoms": [
+            "CE1",
+            "CZ",
+            "OH"
+          ],
+          "degrees": 120.202
+        },
+        {
+          "atoms": [
+            "CE2",
+            "CZ",
+            "OH"
+          ],
+          "degrees": 120.202
+        }
+      ],
+      "source_sha256": "ec7cb41e1c7af58305816cf45ec3bd1fb414b93f09b6f38aca727b8300218196"
+    },
+    "VAL": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "length_A": 1.495,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "length_A": 1.538,
+          "esd_A": 0.01
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB"
+          ],
+          "length_A": 1.541,
+          "esd_A": 0.0101
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "C",
+            "OXT"
+          ],
+          "length_A": 1.251,
+          "esd_A": 0.0183
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG1"
+          ],
+          "length_A": 1.524,
+          "esd_A": 0.0131
+        },
+        {
+          "atoms": [
+            "CB",
+            "CG2"
+          ],
+          "length_A": 1.524,
+          "esd_A": 0.0131
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "degrees": 108.738
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.627
+        },
+        {
+          "atoms": [
+            "C",
+            "CA",
+            "CB"
+          ],
+          "degrees": 111.231
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "OXT"
+          ],
+          "degrees": 117.155
+        },
+        {
+          "atoms": [
+            "O",
+            "C",
+            "OXT"
+          ],
+          "degrees": 125.69
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG1"
+          ],
+          "degrees": 111.834
+        },
+        {
+          "atoms": [
+            "CA",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 111.834
+        },
+        {
+          "atoms": [
+            "CG1",
+            "CB",
+            "CG2"
+          ],
+          "degrees": 110.7
+        }
+      ],
+      "source_sha256": "f18cd73d2a8c4be073e6c7bf93a4a787987ee633ecd793427a42dc4dc9291a75"
+    }
+  },
+  "peptide_links": {
+    "TRANS": [
+      {
+        "atoms": [
+          [
+            1,
+            "C"
+          ],
+          [
+            2,
+            "N"
+          ]
+        ],
+        "length_A": 1.337,
+        "esd_A": 0.011
+      }
+    ],
+    "CIS": [
+      {
+        "atoms": [
+          [
+            1,
+            "C"
+          ],
+          [
+            2,
+            "N"
+          ]
+        ],
+        "length_A": 1.337,
+        "esd_A": 0.011
+      }
+    ],
+    "PTRANS": [
+      {
+        "atoms": [
+          [
+            1,
+            "C"
+          ],
+          [
+            2,
+            "N"
+          ]
+        ],
+        "length_A": 1.352,
+        "esd_A": 0.01
+      }
+    ],
+    "PCIS": [
+      {
+        "atoms": [
+          [
+            1,
+            "C"
+          ],
+          [
+            2,
+            "N"
+          ]
+        ],
+        "length_A": 1.352,
+        "esd_A": 0.01
+      }
+    ]
+  }
+}

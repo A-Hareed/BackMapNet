@@ -7,8 +7,8 @@ SC_PY_DIR="$ROOT_DIR/python_scripts/sidechain"
 DENORM_SCRIPT="$ROOT_DIR/python_scripts/denorm.py"
 
 if [[ $# -lt 2 ]]; then
-  echo "Usage: bash sidechain_workflow.sh <pdb_name> <chain_lengths_csv> [sc_cluster_id] [cg_only]"
-  echo "Example: bash sidechain_workflow.sh IgE 546,215,546,215,121 2 0"
+  echo "Usage: bash sidechain_workflow.sh <pdb_name> <chain_lengths_csv> [sc_cluster_id] [cg_only] [bond_fix] [ring_fix] [bond_threshold_A] [functional_group_fix] [functional_group_alpha] [functional_group_angle_threshold_deg]"
+  echo "Example: bash sidechain_workflow.sh IgE 546,215,546,215,121 2 0 1 1 0.25 1 0.25 15"
   exit 1
 fi
 
@@ -16,9 +16,46 @@ PDB_NAME="$1"
 CHAIN_LENGTHS="$2"
 SC_CLUSTER_ID="${3:-2}"
 CG_ONLY="${4:-0}"
+SIDECHAIN_BOND_FIX="${5:-1}"
+SIDECHAIN_RING_FIX="${6:-1}"
+SIDECHAIN_BOND_THRESHOLD="${7:-${SIDECHAIN_BOND_THRESHOLD:-0.05}}"
+SIDECHAIN_FUNCTIONAL_GROUP_FIX="${8:-${SIDECHAIN_FUNCTIONAL_GROUP_FIX:-0}}"
+SIDECHAIN_FUNCTIONAL_GROUP_ALPHA="${9:-${SIDECHAIN_FUNCTIONAL_GROUP_ALPHA:-0.25}}"
+SIDECHAIN_FUNCTIONAL_GROUP_ANGLE_THRESHOLD="${10:-${SIDECHAIN_FUNCTIONAL_GROUP_ANGLE_THRESHOLD:-15.0}}"
 SC_MODEL="${SIDECHAIN_MODEL_PATH:-$ROOT_DIR/weights/ckpt_epoch_SINGLE_BASE_37_147.keras}"
 SC_DEFAULT_BUFFER="${SIDECHAIN_DEFAULT_BUFFER:-}"
 SC_AROMATIC_BUFFER="${SIDECHAIN_AROMATIC_BUFFER:-}"
+
+if [[ "$SIDECHAIN_BOND_FIX" != "0" && "$SIDECHAIN_BOND_FIX" != "1" ]]; then
+  echo "bond_fix must be 0 or 1" >&2
+  exit 1
+fi
+
+if [[ "$SIDECHAIN_RING_FIX" != "0" && "$SIDECHAIN_RING_FIX" != "1" ]]; then
+  echo "ring_fix must be 0 or 1" >&2
+  exit 1
+fi
+
+if [[ "$SIDECHAIN_FUNCTIONAL_GROUP_FIX" != "0" && "$SIDECHAIN_FUNCTIONAL_GROUP_FIX" != "1" ]]; then
+  echo "functional_group_fix must be 0 or 1" >&2
+  exit 1
+fi
+
+if ! python3 -c 'import math,sys; value=float(sys.argv[1]); raise SystemExit(0 if math.isfinite(value) and value >= 0.0 else 1)' "$SIDECHAIN_BOND_THRESHOLD"; then
+  echo "bond_threshold_A must be a finite non-negative number" >&2
+  exit 1
+fi
+
+
+if ! python3 -c 'import math,sys; value=float(sys.argv[1]); raise SystemExit(0 if math.isfinite(value) and 0.0 <= value <= 1.0 else 1)' "$SIDECHAIN_FUNCTIONAL_GROUP_ALPHA"; then
+  echo "functional_group_alpha must be a finite number in [0,1]" >&2
+  exit 1
+fi
+
+if ! python3 -c 'import math,sys; value=float(sys.argv[1]); raise SystemExit(0 if math.isfinite(value) and value >= 0.0 else 1)' "$SIDECHAIN_FUNCTIONAL_GROUP_ANGLE_THRESHOLD"; then
+  echo "functional_group_angle_threshold_deg must be a finite non-negative number" >&2
+  exit 1
+fi
 
 CG_SC_FILE="cluster_${SC_CLUSTER_ID}_CG_SC.npy"
 CG_BB_FILE="cluster_${SC_CLUSTER_ID}_CG_BB.npy"
@@ -157,14 +194,40 @@ PY
 fi
 
 echo "[sidechain] Stage 4/4: denormalize"
-DENORM_DEFAULT_FLAGS=(
-  --bond-fix-threshold 0.3
-  --bond-fix-non-ring-only
-  --ring-fix
-  --ring-template-source ccd
-  --ring-template-cache-dir .ring_template_cache
-  --ring-fix-alpha 1.0
-)
+DENORM_DEFAULT_FLAGS=()
+if [[ "$SIDECHAIN_BOND_FIX" == "1" ]]; then
+  DENORM_DEFAULT_FLAGS+=(--bond-fix-threshold "$SIDECHAIN_BOND_THRESHOLD" --bond-fix-non-ring-only)
+else
+  DENORM_DEFAULT_FLAGS+=(--no-bond-fix)
+fi
+if [[ "$SIDECHAIN_RING_FIX" == "1" || "$SIDECHAIN_FUNCTIONAL_GROUP_FIX" == "1" ]]; then
+  DENORM_DEFAULT_FLAGS+=(
+    --ring-template-source ccd
+    --ring-template-cache-dir .ring_template_cache
+  )
+fi
+if [[ "$SIDECHAIN_RING_FIX" == "1" ]]; then
+  DENORM_DEFAULT_FLAGS+=(
+    --ring-fix
+    --ring-fix-alpha 1.0
+  )
+fi
+if [[ "$SIDECHAIN_FUNCTIONAL_GROUP_FIX" == "1" ]]; then
+  DENORM_DEFAULT_FLAGS+=(
+    --functional-group-fix
+    --functional-group-fix-alpha "$SIDECHAIN_FUNCTIONAL_GROUP_ALPHA"
+    --functional-group-angle-threshold "$SIDECHAIN_FUNCTIONAL_GROUP_ANGLE_THRESHOLD"
+  )
+fi
+
+echo "[sidechain] Bond correction: $SIDECHAIN_BOND_FIX"
+echo "[sidechain] Bond threshold: ${SIDECHAIN_BOND_THRESHOLD} A"
+echo "[sidechain] Ring correction: $SIDECHAIN_RING_FIX"
+echo "[sidechain] Functional-group correction: $SIDECHAIN_FUNCTIONAL_GROUP_FIX"
+if [[ "$SIDECHAIN_FUNCTIONAL_GROUP_FIX" == "1" ]]; then
+  echo "[sidechain] Functional-group alpha: $SIDECHAIN_FUNCTIONAL_GROUP_ALPHA"
+  echo "[sidechain] Functional-group angle threshold: ${SIDECHAIN_FUNCTIONAL_GROUP_ANGLE_THRESHOLD} degrees"
+fi
 
 if [[ -f expert_filter_keep_group_idx.npy ]]; then
   python3 "$DENORM_SCRIPT" "$PRED_FILE" "$SC_SEQ_FILE" "$CG_SC_FILE" "masking_input_${SC_CLUSTER_ID}.npy" "$PDB_NAME" "$SC_CLUSTER_ID" "sidechain_${PDB_NAME}_prediction.npy" expert_filter_keep_group_idx.npy "${DENORM_DEFAULT_FLAGS[@]}"

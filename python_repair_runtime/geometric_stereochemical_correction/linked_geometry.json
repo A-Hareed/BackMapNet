@@ -1,0 +1,159 @@
+{
+  "source": "BackMapNet_Stereochemistry_Repair/validation/mon_lib/list/mon_lib_list.cif",
+  "sha256": "9356cc9becb093a0c2d638922f8359522ed9e57e33782418a24a623f40a85c0d",
+  "modifications": {
+    "DEL-OXT": {
+      "bonds": [
+        {
+          "atoms": [
+            "CA",
+            "C"
+          ],
+          "target": 1.526
+        },
+        {
+          "atoms": [
+            "C",
+            "O"
+          ],
+          "target": 1.229
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "CA",
+            "C",
+            "O"
+          ],
+          "target": 120.614
+        }
+      ]
+    },
+    "DEL-HN1": {
+      "bonds": [
+        {
+          "atoms": [
+            "CA",
+            "N"
+          ],
+          "target": 1.453
+        },
+        {
+          "atoms": [
+            "N",
+            "H"
+          ],
+          "target": 0.914
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "CA",
+            "N",
+            "H"
+          ],
+          "target": 118.729
+        }
+      ]
+    },
+    "DEL-HNP": {
+      "bonds": [
+        {
+          "atoms": [
+            "N",
+            "CA"
+          ],
+          "target": 1.459
+        },
+        {
+          "atoms": [
+            "N",
+            "CD"
+          ],
+          "target": 1.472
+        }
+      ],
+      "angles": [
+        {
+          "atoms": [
+            "CA",
+            "N",
+            "CD"
+          ],
+          "target": 112.597
+        },
+        {
+          "atoms": [
+            "N",
+            "CA",
+            "C"
+          ],
+          "target": 113.251
+        },
+        {
+          "atoms": [
+            "N",
+            "CD",
+            "CG"
+          ],
+          "target": 102.887
+        }
+      ]
+    }
+  },
+  "disulfide": {
+    "bonds": [
+      {
+        "atoms": [
+          [
+            1,
+            "SG"
+          ],
+          [
+            2,
+            "SG"
+          ]
+        ],
+        "target": 2.031
+      }
+    ],
+    "angles": [
+      {
+        "atoms": [
+          [
+            1,
+            "CB"
+          ],
+          [
+            1,
+            "SG"
+          ],
+          [
+            2,
+            "SG"
+          ]
+        ],
+        "target": 103.8
+      },
+      {
+        "atoms": [
+          [
+            1,
+            "SG"
+          ],
+          [
+            2,
+            "SG"
+          ],
+          [
+            2,
+            "CB"
+          ]
+        ],
+        "target": 103.8
+      }
+    ]
+  }
+}

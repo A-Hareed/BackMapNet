@@ -1,0 +1,8 @@
+name: cctbx-env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - cctbx-base==2025.7

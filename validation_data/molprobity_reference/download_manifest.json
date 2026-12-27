@@ -1,0 +1,167 @@
+{
+  "repository": "https://github.com/rlabduke/reference_data",
+  "commit": "5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d",
+  "files": [
+    {
+      "path": "chem_data/rotarama_data/rama8000-cispro.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-cispro.data",
+      "bytes": 214777,
+      "git_blob_sha1": "0f793232cc65f2fe6c3423798833e3cdafb1b3f0",
+      "sha256": "143a3004668baefaf6749bd9c2acbe829d3b1a93059c74ba766b04f1e00f43ab"
+    },
+    {
+      "path": "chem_data/rotarama_data/rama8000-general-noGPIVpreP.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-general-noGPIVpreP.data",
+      "bytes": 891343,
+      "git_blob_sha1": "398b36acb7b128eda0492909089fe18a7293e7b2",
+      "sha256": "ccdbc6a201ca2510119e77b0dd169ca2cdea7f2c9ed348555a3b1129f8c2b00a"
+    },
+    {
+      "path": "chem_data/rotarama_data/rama8000-gly-sym.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-gly-sym.data",
+      "bytes": 946529,
+      "git_blob_sha1": "849897366b864a178e6502c8389537828e0a8015",
+      "sha256": "89c75a5ac036ff3309c51b46a2412f30137827abaff4606209ed41e04fcba637"
+    },
+    {
+      "path": "chem_data/rotarama_data/rama8000-ileval-nopreP.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-ileval-nopreP.data",
+      "bytes": 704470,
+      "git_blob_sha1": "be0f452c7948979f882206ca895d4e6795842a2c",
+      "sha256": "567e1318128a50b8f44362427bf717d564749936d22d5dbfd34e5b0c17819276"
+    },
+    {
+      "path": "chem_data/rotarama_data/rama8000-prepro-noGP.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-prepro-noGP.data",
+      "bytes": 574864,
+      "git_blob_sha1": "b343f67060213f8f54997065f295ed67e3d4e852",
+      "sha256": "1cc10b92911d47ca775f0a8131a029b42634dbe26364cece4cfdc8c85b9c3fab"
+    },
+    {
+      "path": "chem_data/rotarama_data/rama8000-transpro.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_ramachandran_pct_contour_grids/rama8000-transpro.data",
+      "bytes": 308700,
+      "git_blob_sha1": "3bad2646d7493b7cd1ee65dd95457f0161dcd49c",
+      "sha256": "092b4c0bcd2fe846a063000c83d13cbe62ff43b2dafd67ecb8a47042cce747ec"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-arg.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-arg.data",
+      "bytes": 19357848,
+      "git_blob_sha1": "e4f1cea953878204e7930f816e8202df927ab3b9",
+      "sha256": "7632f3b256c1cb9adfcdb9b9498f9d8ce6f7a7d641f668e4929e98718f6f52c9"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-asn.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-asn.data",
+      "bytes": 125873,
+      "git_blob_sha1": "bf36da9cc43a391bfeeb0e22aa468940a5023a85",
+      "sha256": "fa42b353e8c8fe662d78764f8346d8c65d8cc2a2fcbdb9681a8e3244cf39a5e1"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-asp.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-asp.data",
+      "bytes": 74878,
+      "git_blob_sha1": "5ee0949f3c0ee9185b60c228b2251aa2a69bb7bd",
+      "sha256": "a144e6188b5358fa34b0ac2e81a2ee80446384bf7cec62d1dabf1eaf817f82c6"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-cys.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-cys.data",
+      "bytes": 8952,
+      "git_blob_sha1": "51f331544cee6e1217636177c3245f25e2895482",
+      "sha256": "1d4a83389f6fd5c6ddb73799ca42927c80c62db7c742361df44a740155e60484"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-gln.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-gln.data",
+      "bytes": 1859746,
+      "git_blob_sha1": "9486e4d94506947825dac90801eeb85d26036a7f",
+      "sha256": "4182caba7f26506522365d6b4e7ec940f010ecbb32bcd536011496a9ecd506ad"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-glu.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-glu.data",
+      "bytes": 1516474,
+      "git_blob_sha1": "3f3cd22c2941fb66ee74ed8ae75554f59dcf499a",
+      "sha256": "e4806705048e0a8e750c3848f5db1f9b5d4b52bec95ac243da6a5794c26af2e4"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-his.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-his.data",
+      "bytes": 127847,
+      "git_blob_sha1": "c75917c947d1932b7e82585bdb54834e569fde20",
+      "sha256": "42885096613cc8e75416a837304e353b37f0104d3838b3ba348b92b027c7ebdd"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-ile.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-ile.data",
+      "bytes": 92052,
+      "git_blob_sha1": "9fdd0ae027176646481969e602f5c6c43c67925f",
+      "sha256": "381cb7275d5490720dc94361a1eaf3561fb7f2e75ecb1c5bd8badd4698f42590"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-leu.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-leu.data",
+      "bytes": 109079,
+      "git_blob_sha1": "c6205162924e3f48515cbfc2a17b0f87b7debfa2",
+      "sha256": "d938e27e4b1bd6e6afeb0a62b157e57e70ff3d0d1a31fee5052d5ff01217f20e"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-lys.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-lys.data",
+      "bytes": 14206735,
+      "git_blob_sha1": "579d02f6e926e6b5ea99cead0f7b41d250315fd5",
+      "sha256": "2ba990118adb9ef63e2e230a89675b7ba4b7d1bdfd4b9d703c0f1f8079d835e9"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-met.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-met.data",
+      "bytes": 1441227,
+      "git_blob_sha1": "1dd1fcf304d1d23a8766b706dd57bb70c593bd10",
+      "sha256": "1ff4dc554a85a34cd53b16e1276277c772caa810a0f7fc0cf7938af1cfda7603"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-phetyr.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-phetyr.data",
+      "bytes": 62967,
+      "git_blob_sha1": "a58f21002c137c929f75db5130b8c9a2f4a0b869",
+      "sha256": "50fb18a362cb114478e9c5e8375eb28f8c49403c3e44af03fd6e8dd17c5a3a88"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-pro.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-pro.data",
+      "bytes": 2600,
+      "git_blob_sha1": "8f99ad85624d9839d700ed8f1176da97b29af8aa",
+      "sha256": "63836f5d6ea38af5b413094811266d9cd320f9a1cfdbad2e180be38030a808e1"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-ser.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-ser.data",
+      "bytes": 9664,
+      "git_blob_sha1": "308a2e5adbaef8bf91abd56ee984ca3e4a42b6cd",
+      "sha256": "29cfe12bbd2e5d83c26ad56e139f088275989748e097306cd7a3e230c5b062c8"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-thr.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-thr.data",
+      "bytes": 9579,
+      "git_blob_sha1": "9460930829edf4b3a7faf43d18f227f0aa4c294a",
+      "sha256": "22a824fefb6ce9b55d2f6a394465b58527196e4530669b4ac6009e3ca989327a"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-trp.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-trp.data",
+      "bytes": 117801,
+      "git_blob_sha1": "495d7e33e01493d89cc3840ee6102e33610f0ac2",
+      "sha256": "a08b04e57f485898d0bcf22a2fe0f61acdd3401fb9bd84f0715c7a6971c7d7b7"
+    },
+    {
+      "path": "chem_data/rotarama_data/rota8000-val.data",
+      "url": "https://raw.githubusercontent.com/rlabduke/reference_data/5ee6875fc29eccc3c9dc7cbe705ff9fd1b505d7d/Top8000/Top8000_rotamer_pct_contour_grids/rota8000-val.data",
+      "bytes": 9661,
+      "git_blob_sha1": "42ec730a274d8cbe8b87d6c64169bf7abb3de8b6",
+      "sha256": "38ab7a37fe6fcff545160f2bb620a3ae4b20a9a033de838049a0b141997e3660"
+    }
+  ]
+}

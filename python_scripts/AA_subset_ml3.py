@@ -4,8 +4,85 @@ from pathlib import Path
 
 import numpy as np
 
+try:
+    from backbone_local_frame import (
+        REPRESENTATION as LOCAL_REPRESENTATION,
+        normalize_local_backbone,
+    )
+    from backone_scripts.no_overlap import (
+        end_aligned_window_starts,
+    )
+except ImportError:  # Support importing this file as python_scripts.AA_subset_ml3.
+    from python_scripts.backbone_local_frame import (
+        REPRESENTATION as LOCAL_REPRESENTATION,
+        normalize_local_backbone,
+    )
+    from python_scripts.backone_scripts.no_overlap import (
+        end_aligned_window_starts,
+    )
+
 
 DEFAULT_CHAIN_LENGTHS = [546, 215, 546, 215, 121]
+END_ALIGNED_LAYOUT = "end-aligned"
+SLIDING_LAYOUT = "sliding"
+
+
+def normalize_window_layout(value):
+    layout = str(value).strip().lower().replace("_", "-")
+    aliases = {
+        END_ALIGNED_LAYOUT: END_ALIGNED_LAYOUT,
+        "non-overlap": END_ALIGNED_LAYOUT,
+        "non-overlapping": END_ALIGNED_LAYOUT,
+        SLIDING_LAYOUT: SLIDING_LAYOUT,
+        "overlap": SLIDING_LAYOUT,
+        "overlapping": SLIDING_LAYOUT,
+        "legacy": SLIDING_LAYOUT,
+    }
+    if layout not in aliases:
+        raise ValueError(
+            "backbone window layout must be 'end-aligned' or 'sliding'; "
+            f"got {value!r}"
+        )
+    return aliases[layout]
+
+
+def backbone_window_starts(total_residues, window_residues, layout):
+    """Return residue-level starts for the selected 32-residue layout."""
+    layout = normalize_window_layout(layout)
+    total_residues = int(total_residues)
+    window_residues = int(window_residues)
+    if total_residues < window_residues:
+        raise ValueError(
+            f"window_size={window_residues} is larger than data width={total_residues}"
+        )
+    if layout == SLIDING_LAYOUT:
+        return np.arange(
+            total_residues - window_residues + 1, dtype=np.int64
+        )
+    return end_aligned_window_starts(total_residues, window_residues)
+
+
+def create_residue_windows(data, starts, window_residues, dims_per_residue):
+    """Extract window-major rows at residue-level starts."""
+    data = np.asarray(data)
+    if data.ndim != 2:
+        raise ValueError(f"Expected 2D data, got shape {data.shape}")
+    expected_width_multiple = int(dims_per_residue)
+    if expected_width_multiple <= 0 or data.shape[1] % expected_width_multiple != 0:
+        raise ValueError(
+            "data width must be divisible by dims_per_residue; "
+            f"got width={data.shape[1]} dims={dims_per_residue}"
+        )
+    flat_window = int(window_residues) * expected_width_multiple
+    windows = [
+        data[
+            :,
+            int(start) * expected_width_multiple :
+            int(start) * expected_width_multiple + flat_window,
+        ]
+        for start in np.asarray(starts, dtype=np.int64)
+    ]
+    return np.stack(windows, axis=0)
 
 
 def parse_chain_lengths(text):
@@ -191,37 +268,168 @@ def save_chain_outputs(
     pdb_name,
     chain_number,
     window_residues=32,
+    backbone_normalization="minmax",
+    backbone_local_padding=4.0,
+    backbone_window_layout=END_ALIGNED_LAYOUT,
 ):
-    cg_window = window_residues * 3
-
-    batch_features = create_feature_set_fast(chain_feat, cg_window, 3).reshape(-1, 32, 3)
-
-    array_cg, custom_min, custom_range = normalize_fragments_per_axis(batch_features)
-
-    np.save(f"train_feat_B{frame_idx}_{pdb_name}_chain{chain_number}.npy", array_cg.reshape(-1, 32 * 3))
-    np.save(f"custom_min_B{frame_idx}_{pdb_name}_chain{chain_number}.npy", custom_min)
-    np.save(f"custom_range_B{frame_idx}_{pdb_name}_chain{chain_number}.npy", custom_range)
-
-    aa_shape = None
+    chain_feat = np.asarray(chain_feat)
+    if chain_feat.ndim != 2 or chain_feat.shape[1] % 3 != 0:
+        raise ValueError(
+            "chain_feat must have shape (frames, residues * 3); "
+            f"got {chain_feat.shape}"
+        )
+    chain_residues = chain_feat.shape[1] // 3
     if chain_target is not None:
-        aa_window = window_residues * 12
-        batch_lab = create_feature_set_fast(chain_target, aa_window, 12).reshape(-1, 128, 3)
-        array_aa = (batch_lab - custom_min) / custom_range
-        np.save(f"train_LAB_B{frame_idx}_{pdb_name}_chain{chain_number}.npy", array_aa.reshape(-1, 128 * 3))
-        aa_shape = array_aa.shape
+        chain_target = np.asarray(chain_target)
+        expected_target_shape = (chain_feat.shape[0], chain_residues * 12)
+        if chain_target.shape != expected_target_shape:
+            raise ValueError(
+                "chain_target must align with chain_feat and have shape "
+                f"{expected_target_shape}; got {chain_target.shape}"
+            )
+    backbone_window_layout = normalize_window_layout(backbone_window_layout)
+    window_starts = backbone_window_starts(
+        chain_residues, window_residues, backbone_window_layout
+    )
+    batch_features = create_residue_windows(
+        chain_feat,
+        window_starts,
+        window_residues,
+        dims_per_residue=3,
+    ).reshape(-1, window_residues, 3)
+
+    if backbone_normalization == "minmax":
+        array_cg, custom_min, custom_range = normalize_fragments_per_axis(batch_features)
+
+        np.save(
+            f"train_feat_B{frame_idx}_{pdb_name}_chain{chain_number}.npy",
+            array_cg.reshape(-1, window_residues * 3),
+        )
+        np.save(
+            f"custom_min_B{frame_idx}_{pdb_name}_chain{chain_number}.npy",
+            custom_min,
+        )
+        np.save(
+            f"custom_range_B{frame_idx}_{pdb_name}_chain{chain_number}.npy",
+            custom_range,
+        )
+
+        aa_shape = None
+        if chain_target is not None:
+            batch_lab = create_residue_windows(
+                chain_target,
+                window_starts,
+                window_residues,
+                dims_per_residue=12,
+            ).reshape(-1, window_residues * 4, 3)
+            array_aa = (batch_lab - custom_min) / custom_range
+            np.save(
+                f"train_LAB_B{frame_idx}_{pdb_name}_chain{chain_number}.npy",
+                array_aa.reshape(-1, window_residues * 4 * 3),
+            )
+            aa_shape = array_aa.shape
+
+        return {
+            "chain": chain_number,
+            "residues": chain_residues,
+            "windows": array_cg.shape[0],
+            "cg_shape": array_cg.shape,
+            "aa_shape": aa_shape,
+            "backbone_normalization": backbone_normalization,
+            "backbone_window_layout": backbone_window_layout,
+            "window_start_residues": window_starts,
+        }
+
+    if backbone_normalization != "fragment-local":
+        raise ValueError(
+            "backbone_normalization must be 'minmax' or 'fragment-local', "
+            f"got {backbone_normalization!r}"
+        )
+
+    batch_lab = None
+    if chain_target is not None:
+        batch_lab = create_residue_windows(
+            chain_target,
+            window_starts,
+            window_residues,
+            dims_per_residue=12,
+        ).reshape(-1, window_residues * 4, 3)
+
+    array_cg, array_aa, local_range, R, O = normalize_local_backbone(
+        batch_features,
+        batch_lab,
+        padding=backbone_local_padding,
+    )
+
+    stem = f"B{frame_idx}_{pdb_name}_chain{chain_number}"
+    np.save(
+        f"train_feat_local_{stem}.npy",
+        array_cg.reshape(-1, window_residues * 3),
+    )
+    np.save(f"local_range_{stem}.npy", local_range)
+    if array_aa is not None:
+        np.save(
+            f"train_LAB_local_{stem}.npy",
+            array_aa.reshape(-1, window_residues * 4 * 3),
+        )
+
+    residue_windows = int(window_starts.size)
+    frame_path = f"local_frame_{stem}.npz"
+    np.savez_compressed(
+        frame_path,
+        R_local_to_global=R,
+        O_global=O,
+        local_range=local_range,
+        half_range=local_range[:, :, :1] / np.float32(2.0),
+        representation=np.array(LOCAL_REPRESENTATION),
+        schema_version=np.array(1, dtype=np.int32),
+        frame_convention=np.array(
+            "local=(global-O_global)@R_local_to_global;"
+            "global=local@R_local_to_global.T+O_global"
+        ),
+        coordinate_units=np.array("angstrom"),
+        window_size_residues=np.array(window_residues, dtype=np.int32),
+        window_stride_residues=np.array(
+            1 if backbone_window_layout == SLIDING_LAYOUT else window_residues,
+            dtype=np.int32,
+        ),
+        window_start_residues=window_starts,
+        window_edge_policy=np.array(backbone_window_layout),
+        chain_length_residues=np.array(chain_residues, dtype=np.int64),
+        atoms_per_target_residue=np.array(4, dtype=np.int32),
+        target_atom_order=np.array(["N", "CA", "C", "O"]),
+        cg_atom_order=np.array(["BB"]),
+        row_order=np.array(
+            "window-major: all source frames for residue window 0, then window 1"
+        ),
+        source_frame_count=np.array(chain_feat.shape[0], dtype=np.int64),
+        residue_window_count=np.array(residue_windows, dtype=np.int64),
+        padding_angstrom=np.array(backbone_local_padding, dtype=np.float32),
+        pdb_name=np.array(str(pdb_name)),
+        chain_number=np.array(chain_number, dtype=np.int32),
+        frame_token=np.array(str(frame_idx)),
+    )
 
     return {
         "chain": chain_number,
-        "residues": chain_feat.shape[1] // 3,
+        "residues": chain_residues,
         "windows": array_cg.shape[0],
         "cg_shape": array_cg.shape,
-        "aa_shape": aa_shape,
+        "aa_shape": None if array_aa is None else array_aa.shape,
+        "backbone_normalization": backbone_normalization,
+        "backbone_window_layout": backbone_window_layout,
+        "local_range_shape": local_range.shape,
+        "local_frame_file": frame_path,
+        "window_start_residues": window_starts,
     }
 
 
 def build_arg_parser():
     parser = argparse.ArgumentParser(
-        description="Create per-frame, per-chain CG/AA sliding-window training arrays."
+        description=(
+            "Create per-frame, per-chain CG/AA 32-residue fragments using "
+            "either end-aligned or fully overlapping sliding windows."
+        )
     )
     parser.add_argument("pdb_name", help="Name tag used in output filenames (e.g., IgE).")
     parser.add_argument("frame_idx", help="Frame index used in input/output filenames.")
@@ -245,13 +453,40 @@ def build_arg_parser():
     parser.add_argument(
         "--cg-only",
         action="store_true",
-        help="Generate only train_feat/custom_* from CG (skip train_LAB outputs).",
+        help="Generate only CG features/metadata (skip train_LAB outputs).",
+    )
+    parser.add_argument(
+        "--backbone-normalization",
+        choices=("minmax", "fragment-local"),
+        default="minmax",
+        help="Backbone coordinate representation (default preserves legacy output).",
+    )
+    parser.add_argument(
+        "--backbone-local-padding",
+        type=float,
+        default=4.0,
+        help="CG-derived fragment-local padding in Angstrom.",
+    )
+    parser.add_argument(
+        "--backbone-window-layout",
+        type=normalize_window_layout,
+        choices=(END_ALIGNED_LAYOUT, SLIDING_LAYOUT),
+        default=END_ALIGNED_LAYOUT,
+        help=(
+            "32-residue window placement: end-aligned uses nominal stride 32; "
+            "sliding uses legacy stride 1 with overlap (default: end-aligned)."
+        ),
     )
     return parser
 
 
 def main():
     args = build_arg_parser().parse_args()
+    if (
+        not np.isfinite(args.backbone_local_padding)
+        or args.backbone_local_padding <= 0
+    ):
+        raise ValueError("--backbone-local-padding must be finite and positive")
 
     frame_token = str(args.frame_idx).upper()
     if frame_token == "ALL":
@@ -288,6 +523,9 @@ def main():
                 pdb_name=args.pdb_name,
                 chain_number=chain_idx,
                 window_residues=32,
+                backbone_normalization=args.backbone_normalization,
+                backbone_local_padding=args.backbone_local_padding,
+                backbone_window_layout=args.backbone_window_layout,
             )
             summaries.append(summary)
 
@@ -328,6 +566,9 @@ def main():
                 pdb_name=args.pdb_name,
                 chain_number=chain_idx,
                 window_residues=32,
+                backbone_normalization=args.backbone_normalization,
+                backbone_local_padding=args.backbone_local_padding,
+                backbone_window_layout=args.backbone_window_layout,
             )
             summaries.append(summary)
 

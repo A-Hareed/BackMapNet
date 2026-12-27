@@ -1,132 +1,97 @@
 # BackMapNet
-BackMapNet is a deep-learning framework for reconstructing all-atom protein coordinates from coarse-grained (CG) trajectories.
+
+BackMapNet reconstructs all-atom coordinates from coarse-grained (CG) protein structures.
+The prediction workflow uses the selected backbone and sidechain
+models, followed by global-CG stereochemical correction. Restrained energy
+minimisation is optional.
 
 A preprint describing BackMapNet is available on ChemRxiv: **“Generalised Protein BackMapper Using Machine Learning Models”** — [ChemRxiv preprint](https://doi.org/10.26434/chemrxiv.15004975/v1).
 
-## Overview
-BackMapNet performs local coordinate reconstruction with two coordinated models:
+![BackMapNet workflow](Framework_labelled.png)
 
-- A backbone model that predicts `N, CA, C, O` per residue.
-- A side-chain model that predicts residue-specific heavy-atom coordinates in local frames.
+## Install or update
 
-This split improves transferability across proteins with different global folds and sequences.  
-The models were trained on 12 protein trajectories.
+Extract the update ZIP directly into the BackMapNet checkout. The files
+`BackMapNet.sh`, `README.md`, and the `weights/` directory belong at the repo
+root. The archive overlays updated files at their existing paths and adds
+runtime files at new paths.
 
+The pipeline uses the sidechain checkpoint
+`weights/ckpt_epoch_SINGLE_BASE_37_147.keras` and Ramachandran prior
+`weights/RamachandranEval_prors.npy` already tracked in the repository. The
+update supplies the current backbone checkpoint under `weights/`.
 
-![Alt text](Framework_labelled.png) 
-
-
-
-## Tested Software Matrix
-The repository does not currently include a lockfile; the matrix below reflects the active environment used for this project on March 17, 2026.
-
-| Profile | Conda env | Python | NumPy | TensorFlow | Keras | h5py | Intended use |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Runtime | `mytfenv311` | `3.11.15` | `2.4.2` | `2.20.0` | `3.13.1` | `3.16.0` | BackMapNet pipeline execution |
-
-To print your exact runtime versions:
+With Python 3.11 active, run these commands from the repository root:
 
 ```bash
-python3 - <<'PY'
-import importlib, sys
-print("python", sys.version.split()[0])
-for name in ["numpy", "tensorflow", "keras", "h5py"]:
-    try:
-        mod = importlib.import_module(name)
-        print(name, mod.__version__)
-    except Exception:
-        print(name, "MISSING")
-PY
+python -m pip install -r requirements-inference.txt
+bash BackMapNet.sh check-env
 ```
 
-## Installation
-Create and activate an environment, then install core dependencies:
+## Predict and correct
 
 ```bash
-conda create -n backmapnet python=3.11 -y
-conda activate backmapnet
-pip install numpy tensorflow keras h5py
+bash BackMapNet.sh predict \
+  --cg-pdb-file /path/to/CG_frame_96.pdb --output results_96
+
+bash BackMapNet.sh predict \
+  --cg-pdb-dir "/path/to/CG structures" --output results_all --jobs 8
 ```
 
-## Repository Layout
-Top-level structure:
+Directory input accepts any `.pdb` filename, including uppercase extensions
+and names with spaces. Each file must contain one CG model. Use frames with the
+same protein and CG atom mapping in each directory run.
 
-- `BackMapNet.sh`: public pipeline entrypoint.
-- `run_all.sh`: backward-compatible wrapper that forwards to `BackMapNet.sh`.
-- `bash_scripts/`: stage-level shell workflows.
-- `python_scripts/`: array builders, model evaluation, reconstruction, and PDB writing.
-- `weights/`: backbone/side-chain model files and priors.
+Files named `CG_frame_<index>.pdb` keep their indices. Other filenames are sorted
+using natural numeric order (for example, `snapshot 2.PDB` before `snapshot 10.pdb`)
+and numbered from zero, or after the highest existing index in a mixed directory.
+The input files keep their original names. `input_frames.json` and
+`frame_manifest.jsonl` map the original paths to the exported frame indices.
 
-## Input Conventions
-BackMapNet supports either frame-indexed CG directories or one single CG PDB file:
+Use `--frame-range` to select frame indices and `--pdb-glob 'traj_*.pdb'` to
+select a subset of PDBs by filename before indices are assigned.
 
-- CG directory (`--cg-pdb-dir`): contains frame-indexed files named `CG_frame_<idx>.pdb`
-- Single CG PDB (`--cg-pdb-file`): accepts any existing PDB filename, for example `12as_cg.pdb`
-- Backbone AA directory (`--aa-pdb-dir`, optional): `frame_<idx>.pdb`
-- Side-chain AA directory (`--aa-sc-pdb-dir`, required when full side-chain mode is used): `frame_<idx>_SC.pdb`
+Use `--chain-lengths 100,98` if automatic chain splitting needs an override.
 
-When `--cg-pdb-file` is used, BackMapNet internally stages that file as `CG_frame_0.pdb` in a temporary directory, so the rest of the pipeline still uses the same frame-indexed logic. In this mode, `--frame-range` must be `auto` or `0`.
+The correction runs automatically. Check `frame_manifest.jsonl` and
+`needs_minimization.txt` in the output directory for frames that require further
+geometry review. Exported predictions are in `predicted/`.
 
-If `--aa-pdb-dir` is provided, BackMapNet automatically switches from CG-only mode to full mode.
+## Optional minimisation and validation
 
-## Running BackMapNet
-Show CLI help:
+Install OpenMM, PDBFixer and CCTBX in the runtime environment, or create the
+separate environments specified below:
 
 ```bash
-bash /absolute/path/to/backbone/BackMapNet.sh --help
+conda env create -f environment-stereo.yml
+conda env create -f environment-validation.yml
 ```
 
-### CG-only mode (default)
-For a directory of frame-indexed CG PDBs:
+With the inference environment still active, supply the Python executables from
+those environments:
 
 ```bash
-bash /absolute/path/to/backbone/BackMapNet.sh \
-  --pdb-name IgE \
-  --cg-pdb-dir /data/IgE/cg \
-  --jobs 8
+bash BackMapNet.sh check-env --with-minimization \
+  --stereo-python /path/to/bm-stereo/bin/python \
+  --validation-python /path/to/cctbx-env/bin/python
+
+bash BackMapNet.sh minimize \
+  --input results_96/predicted/frame_BackMapNet_V3_96.pdb --output relaxed_96 \
+  --stereo-python /path/to/bm-stereo/bin/python \
+  --validation-python /path/to/cctbx-env/bin/python
 ```
 
-For one CG PDB file with any filename:
+Use `predict --minimize` to run both in one command. Fast mode defaults to
+300 L-BFGS iterations, a soft 120-second optimiser budget, and a 0.25 Å
+heavy-atom movement guard relative to the prediction. Final MolProbity
+validation runs after optimisation. Use `--minimize-mode full` for the original
+all-pairs protocol with Probe contact guides.
 
-```bash
-bash /absolute/path/to/backbone/BackMapNet.sh \
-  --pdb-name IgE \
-  --cg-pdb-file /data/pdb_CG/IgE_cg.pdb
-```
+Review `minimization_summary.json` and `minimization_needs_review.txt` after
+relaxation. `RELAXED_REVIEW_REQUIRED` indicates that the numerical convergence
+threshold was not reached. The output directory must be new or empty.
 
-The single-file CG-only command does not require you to rename the input to `CG_frame_0.pdb`; BackMapNet creates that temporary staged name automatically. PDB export is enabled by default, so `--pdb-output-dir` only changes where the final PDB is written.
-
-### Full mode (backbone + side-chain targets) Evaluation 
-```bash
-bash /absolute/path/to/backbone/BackMapNet.sh \
-  --pdb-name IgE \
-  --cg-pdb-dir /data/IgE/cg \
-  --aa-pdb-dir /data/IgE/aa_backbone \
-  --aa-sc-pdb-dir /data/IgE/aa_sidechain \
-  --jobs 8
-```
-
-### PDB export
-PDB export is enabled by default. If `--pdb-output-dir` is omitted, files are written to `pdb_frames_<PDB>`.
-
-```bash
-bash /absolute/path/to/backbone/BackMapNet.sh \
-  --pdb-name IgE \
-  --cg-pdb-dir /data/IgE/cg \
-  --pdb-frame-spec all
-```
-
-To skip PDB writing and only keep NumPy arrays, pass `--write-pdb 0`.
-
-## Output Files
-Typical outputs are generated in the run directory:
-
-- `backbone_<PDB>_prediction.npy`
-- `backbone_<PDB>_actual.npy` (full mode only)
-- `sidechain_<PDB>_prediction.npy`
-- `combined_<PDB>_prediction.npy` (CG-only)
-- `combined_<PDB>_actual.npy` (full mode)
-- `pdb_frames_<PDB>/` (default PDB output directory)
+See [data provenance](DATA_SOURCES.md) and [file checksums](MANIFEST.json).
 
 ## Atomic Mapping Specification
 This section defines the atom ordering used by reconstruction and PDB writing.
@@ -174,4 +139,3 @@ In `combined_<PDB>_*.npy`, each residue is assembled as:
 ## License
 This project is licensed under the MIT License.
 You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell this software, provided the copyright notice and license text are included in copies or substantial portions.
-

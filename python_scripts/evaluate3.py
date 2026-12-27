@@ -23,6 +23,7 @@ bulk_predict = "--no-bulk-predict" not in sys.argv[1:]
 batch_size = 5000
 json_weights_path = None
 bulk_output_prefix = None
+backbone_normalization = "minmax"
 filtered_args = []
 i = 0
 while i < len(raw_args):
@@ -41,15 +42,26 @@ while i < len(raw_args):
             raise SystemExit("Missing value after --bulk-output-prefix")
         bulk_output_prefix = raw_args[i + 1]
         i += 2
+    elif raw_args[i] == "--backbone-normalization":
+        if i + 1 >= len(raw_args):
+            raise SystemExit("Missing value after --backbone-normalization")
+        backbone_normalization = raw_args[i + 1]
+        i += 2
     else:
         filtered_args.append(raw_args[i])
         i += 1
+
+if backbone_normalization not in ("minmax", "fragment-local"):
+    raise SystemExit(
+        "--backbone-normalization must be one of: minmax, fragment-local"
+    )
 
 if len(filtered_args) < 3:
     raise SystemExit(
         "Usage: python evaluate3.py <pdb_name> <chain_num|ALL> <model_path> "
         "[--cg-only] [--batch-size N] [--load-full-model] [--json-weights <path>] "
-        "[--no-bulk-predict] [--bulk-output-prefix <prefix>]"
+        "[--no-bulk-predict] [--bulk-output-prefix <prefix>] "
+        "[--backbone-normalization {minmax,fragment-local}]"
     )
 
 pdb = filtered_args[0]
@@ -60,6 +72,7 @@ if batch_size <= 0:
 print("chain selector:", chain_selector)
 print("batch size:", batch_size)
 print("bulk prediction:", "enabled" if bulk_predict else "disabled")
+print("backbone normalization:", backbone_normalization)
 
 #boxsize = np.array([22.50000,  22.50000,  22.50000]) *10
 
@@ -116,6 +129,16 @@ def maybe_make_h5_alias(model_file_path):
             needs_cleanup = tmp.name
 
     return path_for_load, needs_cleanup
+
+
+def is_hdf5_model_file(model_file_path):
+    """Return True for a legacy HDF5 model, including one named `.keras`."""
+    try:
+        import h5py
+
+        return bool(h5py.is_hdf5(model_file_path))
+    except Exception:
+        return False
 
 
 def _unique_keep_order(items):
@@ -225,20 +248,107 @@ def load_model_from_json_arch(json_arch_path, custom_objects_dict):
     )
 
 
-print('current model being loaded')
+def _non_batch_shape(tensor):
+    shape = tensor.shape
+    if hasattr(shape, "as_list"):
+        shape = shape.as_list()
+    else:
+        shape = list(shape)
+    return tuple(shape[1:])
 
-prior_path = resolve_prior_path()
-custom_objects = make_custom_objects(prior_path=prior_path, percentile=14)
-print("Rama prior:", prior_path)
 
-combined_coord_and_torsion_loss = custom_objects["combined_coord_and_torsion_loss"]
-CoordRMSE = custom_objects["CoordRMSE"]
-rama_penalty = custom_objects["rama_penalty"]
-normalized_coord_mse = custom_objects["normalized_coord_mse"]
-frac_metric = custom_objects["frac_metric"]
+def validate_local_model_interface(model):
+    """Fail early if a checkpoint cannot consume local 32-residue windows."""
+    if len(model.inputs) != 2:
+        raise ValueError(
+            "fragment-local backbone model must have exactly two inputs: "
+            "coordinates (None, 96) and local range (None, 1, 3); "
+            f"found {len(model.inputs)} input(s)."
+        )
 
+    input_shapes = tuple(_non_batch_shape(tensor) for tensor in model.inputs)
+    expected_input_shapes = ((96,), (1, 3))
+    if input_shapes != expected_input_shapes:
+        raise ValueError(
+            "fragment-local backbone model input mismatch: expected "
+            f"{expected_input_shapes}, found {input_shapes}."
+        )
+
+    if len(model.outputs) != 1:
+        raise ValueError(
+            "fragment-local backbone model must have one concatenated output; "
+            f"found {len(model.outputs)} outputs."
+        )
+
+    probe = model(
+        [
+            tf.zeros((1, 96), dtype=tf.float32),
+            tf.ones((1, 1, 3), dtype=tf.float32),
+        ],
+        training=False,
+    )
+    if isinstance(probe, (list, tuple, dict)) or len(probe.shape) != 2:
+        raise ValueError(
+            "fragment-local backbone model output must be one rank-2 tensor."
+        )
+    output_width = probe.shape[-1]
+    if output_width is None:
+        output_width = int(tf.shape(probe)[-1].numpy())
+    else:
+        output_width = int(output_width)
+    if output_width < 384:
+        raise ValueError(
+            "fragment-local backbone model output must contain at least 384 "
+            f"coordinate values; found {output_width}."
+        )
+    if output_width != 387:
+        print(
+            "Warning: fragment-local model output width is",
+            output_width,
+            "(expected 387: 384 coordinates plus 3 passthrough ranges).",
+        )
+    else:
+        print("Validated fragment-local model interface: (96), (1, 3) -> (387)")
+
+
+if backbone_normalization == "fragment-local" and not load_full_model:
+    raise SystemExit(
+        "fragment-local inference requires the full local `.keras` checkpoint. "
+        "Rerun with --load-full-model."
+    )
 
 resolved_model_path = resolve_model_path(model_path)
+local_legacy_hdf5 = (
+    backbone_normalization == "fragment-local"
+    and load_full_model
+    and is_hdf5_model_file(resolved_model_path)
+)
+
+
+print('current model being loaded')
+
+if backbone_normalization == "fragment-local":
+    # Local inference is intentionally compile-free. The network contains only
+    # standard Keras layers, so training-only losses and metrics are unnecessary
+    # and the runtime does not depend on the temporary training-script directory.
+    custom_objects = {}
+    combined_coord_and_torsion_loss = None
+    CoordRMSE = None
+    rama_penalty = None
+    normalized_coord_mse = None
+    frac_metric = None
+else:
+    prior_path = resolve_prior_path()
+    custom_objects = make_custom_objects(prior_path=prior_path, percentile=14)
+    print("Rama prior:", prior_path)
+
+    combined_coord_and_torsion_loss = custom_objects["combined_coord_and_torsion_loss"]
+    CoordRMSE = custom_objects["CoordRMSE"]
+    rama_penalty = custom_objects["rama_penalty"]
+    normalized_coord_mse = custom_objects["normalized_coord_mse"]
+    frac_metric = custom_objects["frac_metric"]
+
+
 if resolved_model_path.lower().endswith(".json"):
     resolved_json_weights_path = resolve_json_weights_path(
         resolved_model_path, explicit_weights_path=json_weights_path
@@ -267,12 +377,30 @@ if resolved_model_path.lower().endswith(".json"):
 elif load_full_model:
     load_model_path, temp_h5_alias = maybe_make_h5_alias(resolved_model_path)
     try:
-        refinement_model_multi_input = tf.keras.models.load_model(
-            load_model_path,
-            custom_objects=custom_objects,
-            compile=False,
-        )
-        print(f"Loaded full model: {resolved_model_path}")
+        if local_legacy_hdf5:
+            # The supplied local checkpoint was written as a Keras 2 HDF5
+            # full model but has a `.keras` suffix. Keras 3 cannot deserialize
+            # all of that legacy layer config, while its weights are fully
+            # compatible with the unchanged BackMapNet architecture.
+            refinement_model_multi_input = build_1d_conv_autoencoder_multi_input(96)
+            _ = refinement_model_multi_input(
+                [
+                    tf.zeros((1, 96), dtype=tf.float32),
+                    tf.zeros((1, 1, 3), dtype=tf.float32),
+                ]
+            )
+            refinement_model_multi_input.load_weights(load_model_path)
+            print(
+                "Loaded legacy HDF5 local checkpoint through the compatible "
+                f"BackMapNet architecture: {resolved_model_path}"
+            )
+        else:
+            refinement_model_multi_input = tf.keras.models.load_model(
+                load_model_path,
+                custom_objects=custom_objects,
+                compile=False,
+            )
+            print(f"Loaded full model with compile=False: {resolved_model_path}")
     finally:
         if temp_h5_alias is not None and os.path.exists(temp_h5_alias):
             os.remove(temp_h5_alias)
@@ -284,8 +412,9 @@ else:
             tf.zeros((1, 1, 3), dtype=tf.float32),
         ]
     )
+    load_weights_path, temp_h5_alias = maybe_make_h5_alias(resolved_model_path)
     try:
-        refinement_model_multi_input.load_weights(resolved_model_path)
+        refinement_model_multi_input.load_weights(load_weights_path)
         print(f"Loaded model weights: {resolved_model_path}")
     except Exception as weight_error:
         raise ValueError(
@@ -294,6 +423,13 @@ else:
             "If you intentionally want to load a full saved model, rerun with: --load-full-model\n"
             f"Original error: {weight_error}"
         ) from weight_error
+    finally:
+        if temp_h5_alias is not None and os.path.exists(temp_h5_alias):
+            os.remove(temp_h5_alias)
+
+
+if backbone_normalization == "fragment-local":
+    validate_local_model_interface(refinement_model_multi_input)
 
 
 
@@ -304,14 +440,29 @@ optimizer = Adam(learning_rate=1e-4)
 
 #print(refinement_model_multi_input.summary())
 
-chain_re = re.compile(rf"^train_feat_B(\d+)_{re.escape(pdb)}_chain(\d+)\.npy$")
+if backbone_normalization == "fragment-local":
+    feature_prefix = "train_feat_local_B"
+    range_prefix = "local_range_B"
+    label_prefix = "train_LAB_local_B"
+    prediction_frame_prefix = "LOCAL_yhat_frame"
+    default_bulk_output_prefix = f"LOCAL_yhat_bulk_{pdb}"
+else:
+    feature_prefix = "train_feat_B"
+    range_prefix = "custom_range_B"
+    label_prefix = "train_LAB_B"
+    prediction_frame_prefix = "RAMAPROIR_yhat_frame"
+    default_bulk_output_prefix = f"RAMAPROIR_yhat_bulk_{pdb}"
+
+chain_re = re.compile(
+    rf"^{re.escape(feature_prefix)}(\d+)_{re.escape(pdb)}_chain(\d+)\.npy$"
+)
 
 
 def discover_chains():
     if chain_selector.upper() != "ALL":
         return [int(chain_selector)]
     chains = set()
-    for fp in glob.glob(f"train_feat_B*_{pdb}_chain*.npy"):
+    for fp in glob.glob(f"{feature_prefix}*_{pdb}_chain*.npy"):
         name = os.path.basename(fp)
         m = chain_re.match(name)
         if m:
@@ -323,13 +474,18 @@ chains_to_run = discover_chains()
 if not chains_to_run:
     raise FileNotFoundError(
         f"No chain inputs found for pdb={pdb}. Expected files like "
-        f"train_feat_B<idx>_{pdb}_chain<chain>.npy"
+        f"{feature_prefix}<idx>_{pdb}_chain<chain>.npy"
     )
 
 # Compile once, only if at least one chain has labels and evaluation is requested.
-if not cg_only:
+if backbone_normalization == "fragment-local":
+    print(
+        "Fragment-local mode: skipping the legacy model.evaluate block because "
+        "its loss/Ramachandran pairing is incompatible; prediction will still run."
+    )
+elif not cg_only:
     any_labels = any(
-        glob.glob(f"train_LAB_B*_{pdb}_chain{chain}.npy")
+        glob.glob(f"{label_prefix}*_{pdb}_chain{chain}.npy")
         for chain in chains_to_run
     )
     if any_labels:
@@ -343,8 +499,10 @@ prediction_jobs = []
 
 for chain_num in chains_to_run:
     print("processing chain:", chain_num)
-    pattern = f"train_feat_B*_{pdb}_chain{chain_num}.npy"
-    regex = re.compile(rf"^train_feat_B(\d+)_{re.escape(pdb)}_chain{chain_num}\.npy$")
+    pattern = f"{feature_prefix}*_{pdb}_chain{chain_num}.npy"
+    regex = re.compile(
+        rf"^{re.escape(feature_prefix)}(\d+)_{re.escape(pdb)}_chain{chain_num}\.npy$"
+    )
     frames_with_labels = []
     frame_indices = []
     for fp in glob.glob(pattern):
@@ -352,8 +510,8 @@ for chain_num in chains_to_run:
         m = regex.match(name)
         if m:
             idx = int(m.group(1))
-            range_fp = f"custom_range_B{idx}_{pdb}_chain{chain_num}.npy"
-            lab_fp = f"train_LAB_B{idx}_{pdb}_chain{chain_num}.npy"
+            range_fp = f"{range_prefix}{idx}_{pdb}_chain{chain_num}.npy"
+            lab_fp = f"{label_prefix}{idx}_{pdb}_chain{chain_num}.npy"
             if os.path.exists(range_fp):
                 frame_indices.append(idx)
                 if os.path.exists(lab_fp):
@@ -364,14 +522,19 @@ for chain_num in chains_to_run:
     if not frame_indices:
         raise FileNotFoundError(
             f"No frame inputs found for pdb={pdb}, chain={chain_num}. "
-            f"Expected files like train_feat_B<idx>_{pdb}_chain{chain_num}.npy"
+            f"Expected matching {feature_prefix}<idx>_{pdb}_chain{chain_num}.npy "
+            f"and {range_prefix}<idx>_{pdb}_chain{chain_num}.npy files."
         )
 
-    do_evaluate = (not cg_only) and len(frames_with_labels) > 0
+    do_evaluate = (
+        backbone_normalization == "minmax"
+        and (not cg_only)
+        and len(frames_with_labels) > 0
+    )
     for i in frame_indices:
-        feat_path = f"train_feat_B{i}_{pdb}_chain{chain_num}.npy"
-        range_path = f"custom_range_B{i}_{pdb}_chain{chain_num}.npy"
-        lab_path = f"train_LAB_B{i}_{pdb}_chain{chain_num}.npy"
+        feat_path = f"{feature_prefix}{i}_{pdb}_chain{chain_num}.npy"
+        range_path = f"{range_prefix}{i}_{pdb}_chain{chain_num}.npy"
+        lab_path = f"{label_prefix}{i}_{pdb}_chain{chain_num}.npy"
 
         if do_evaluate and i in frames_with_labels:
             feat_arr = np.load(feat_path, mmap_mode="r")
@@ -394,7 +557,9 @@ for chain_num in chains_to_run:
                 "chain": chain_num,
                 "feat_path": feat_path,
                 "range_path": range_path,
-                "out_path": f"RAMAPROIR_yhat_frame_{i}_chain_{chain_num}.npy",
+                "out_path": (
+                    f"{prediction_frame_prefix}_{i}_chain_{chain_num}.npy"
+                ),
             }
         )
 
@@ -402,7 +567,7 @@ if not prediction_jobs:
     raise FileNotFoundError("No prediction jobs were created.")
 
 if bulk_output_prefix is None:
-    bulk_output_prefix = f"RAMAPROIR_yhat_bulk_{pdb}"
+    bulk_output_prefix = default_bulk_output_prefix
 
 if bulk_predict:
     print(f"Bulk prediction inputs: {len(prediction_jobs)} frame/chain job(s)")

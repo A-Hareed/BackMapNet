@@ -52,6 +52,9 @@ BB_ATOMS_PER_RES = 4  # N, CA, C, O
 COORDS_PER_ATOM = 3
 IDEAL_CA_CB = 1.526
 IDEAL_C_O = 1.229
+IDEAL_PRO_CB_CG = 1.526
+IDEAL_PRO_CG_CD = 1.526
+IDEAL_PRO_CD_N = 1.449
 
 
 def parse_args() -> argparse.Namespace:
@@ -98,39 +101,44 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--fix-anchor-bonds",
         action="store_true",
-        help="Apply mild CA-CB and C-O bond-length correction after reconstruction.",
+        help=(
+            "Apply CA-CB, C-O, and closed-Proline bond correction after "
+            "reconstruction."
+        ),
     )
     parser.add_argument(
         "--ca-cb-mode",
         choices=["move-ca", "move-sidechain", "split"],
-        default="move-ca",
+        default="move-sidechain",
         help=(
             "CA-CB correction mode. move-ca anchors CB and moves CA; "
-            "move-sidechain anchors CA and moves the full sidechain; split moves both."
+            "move-sidechain anchors CA and moves the full sidechain; split moves "
+            "both. The default keeps the predicted backbone and Ramachandran "
+            "angles unchanged."
         ),
     )
     parser.add_argument(
         "--ca-cb-threshold",
         type=float,
-        default=0.3,
+        default=0.05,
         help="Only correct CA-CB when absolute length error is above this Angstrom threshold.",
     )
     parser.add_argument(
         "--ca-cb-alpha",
         type=float,
-        default=0.2,
+        default=1.0,
         help="CA-CB correction strength in [0,1].",
     )
     parser.add_argument(
         "--c-o-threshold",
         type=float,
-        default=0.3,
+        default=0.05,
         help="Only correct C-O when absolute length error is above this Angstrom threshold.",
     )
     parser.add_argument(
         "--c-o-alpha",
         type=float,
-        default=0.5,
+        default=1.0,
         help="C-O correction strength in [0,1].",
     )
     return parser.parse_args()
@@ -367,6 +375,91 @@ def _split_ca_cb_correction(
     return int(np.count_nonzero(apply))
 
 
+def _project_bond_constraint(
+    coords3: np.ndarray,
+    atom_i: int,
+    atom_j: int,
+    ideal_len: float,
+    active: np.ndarray,
+    movable_i: bool,
+    movable_j: bool,
+    eps: float = 1e-8,
+) -> None:
+    """Vectorized position projection used for the closed Proline ring."""
+    vec = coords3[:, atom_j, :] - coords3[:, atom_i, :]
+    dist = np.sqrt(np.sum(vec * vec, axis=1, keepdims=True))
+    valid = active & (dist > np.float32(eps))
+    correction = (
+        (dist - np.float32(ideal_len))
+        * vec
+        / (dist + np.float32(eps))
+    )
+    if movable_i and movable_j:
+        coords3[:, atom_i, :] = np.where(
+            valid,
+            coords3[:, atom_i, :] + 0.5 * correction,
+            coords3[:, atom_i, :],
+        )
+        coords3[:, atom_j, :] = np.where(
+            valid,
+            coords3[:, atom_j, :] - 0.5 * correction,
+            coords3[:, atom_j, :],
+        )
+    elif movable_i:
+        coords3[:, atom_i, :] = np.where(
+            valid,
+            coords3[:, atom_i, :] + correction,
+            coords3[:, atom_i, :],
+        )
+    elif movable_j:
+        coords3[:, atom_j, :] = np.where(
+            valid,
+            coords3[:, atom_j, :] - correction,
+            coords3[:, atom_j, :],
+        )
+
+
+def _correct_proline_ring(
+    coords3: np.ndarray,
+    n_idx: int,
+    ca_idx: int,
+    cb_idx: int,
+    cg_idx: int,
+    cd_idx: int,
+    threshold: float,
+    iterations: int = 12,
+) -> int:
+    """Close severe Proline bond outliers while keeping N and CA fixed."""
+    constraints = (
+        (ca_idx, cb_idx, IDEAL_CA_CB, False, True),
+        (cb_idx, cg_idx, IDEAL_PRO_CB_CG, True, True),
+        (cg_idx, cd_idx, IDEAL_PRO_CG_CD, True, True),
+        (cd_idx, n_idx, IDEAL_PRO_CD_N, True, False),
+    )
+    errors = []
+    for atom_i, atom_j, ideal_len, _movable_i, _movable_j in constraints:
+        distance = np.linalg.norm(
+            coords3[:, atom_j, :] - coords3[:, atom_i, :], axis=1
+        )
+        errors.append(np.abs(distance - np.float32(ideal_len)))
+    active = (np.max(np.stack(errors, axis=1), axis=1) > threshold)[:, None]
+    if not np.any(active):
+        return 0
+
+    for _ in range(iterations):
+        for atom_i, atom_j, ideal_len, movable_i, movable_j in constraints:
+            _project_bond_constraint(
+                coords3=coords3,
+                atom_i=atom_i,
+                atom_j=atom_j,
+                ideal_len=ideal_len,
+                active=active,
+                movable_i=movable_i,
+                movable_j=movable_j,
+            )
+    return int(np.count_nonzero(active))
+
+
 def fix_anchor_bonds(
     full_arr: np.ndarray,
     sequence: List[str],
@@ -375,7 +468,7 @@ def fix_anchor_bonds(
     ca_cb_alpha: float,
     c_o_threshold: float,
     c_o_alpha: float,
-) -> Tuple[np.ndarray, int, int]:
+) -> Tuple[np.ndarray, int, int, int]:
     _validate_alpha_threshold(ca_cb_alpha, ca_cb_threshold, "CA-CB")
     _validate_alpha_threshold(c_o_alpha, c_o_threshold, "C-O")
 
@@ -383,6 +476,7 @@ def fix_anchor_bonds(
     atom_offset = 0
     ca_cb_fixed = 0
     c_o_fixed = 0
+    proline_rings_fixed = 0
 
     for res in sequence:
         ca_idx = atom_offset + 1
@@ -434,9 +528,29 @@ def fix_anchor_bonds(
             else:
                 raise ValueError(f"Unknown CA-CB correction mode: {ca_cb_mode}")
 
+            if res == "PRO":
+                proline_rings_fixed += _correct_proline_ring(
+                    coords3=coords3,
+                    n_idx=atom_offset,
+                    ca_idx=ca_idx,
+                    cb_idx=cb_idx,
+                    cg_idx=atom_offset
+                    + BB_ATOMS_PER_RES
+                    + sc_atoms.index("CG"),
+                    cd_idx=atom_offset
+                    + BB_ATOMS_PER_RES
+                    + sc_atoms.index("CD"),
+                    threshold=ca_cb_threshold,
+                )
+
         atom_offset += BB_ATOMS_PER_RES + len(sc_atoms)
 
-    return coords3.reshape(full_arr.shape).astype(np.float32, copy=False), ca_cb_fixed, c_o_fixed
+    return (
+        coords3.reshape(full_arr.shape).astype(np.float32, copy=False),
+        ca_cb_fixed,
+        c_o_fixed,
+        proline_rings_fixed,
+    )
 
 
 def main() -> None:
@@ -450,8 +564,9 @@ def main() -> None:
     full_arr = reconstruct_full_array(bb_arr, sc_arr, sequence)
     ca_cb_fixed = 0
     c_o_fixed = 0
+    proline_rings_fixed = 0
     if args.fix_anchor_bonds:
-        full_arr, ca_cb_fixed, c_o_fixed = fix_anchor_bonds(
+        full_arr, ca_cb_fixed, c_o_fixed, proline_rings_fixed = fix_anchor_bonds(
             full_arr=full_arr,
             sequence=sequence,
             ca_cb_mode=args.ca_cb_mode,
@@ -475,6 +590,7 @@ def main() -> None:
             "Anchor-bond correction:",
             f"CA-CB fixed={ca_cb_fixed}",
             f"C-O fixed={c_o_fixed}",
+            f"PRO rings fixed={proline_rings_fixed}",
             f"CA-CB mode={args.ca_cb_mode}",
         )
     print("Saved:", out_file, full_arr.shape)

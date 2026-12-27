@@ -51,31 +51,8 @@ def _install_dense_quantization_config_compat_patch():
 
 
 def _load_optional_custom_objects():
-    """
-    Portable .keras models may reference custom classes from training code.
-    Try to import them if available, but keep fallback empty so plain models load.
-    """
-    custom_objects = {}
-    class_names = (
-        "SliceColumns",
-        "RoundClipIndex",
-        "GeometryAwareMaskedMSE",
-        "GeometryAwareCoordMSE",
-        "GeometryAwareCoordRMSE",
-        "CoordMainBondAuxModel",
-    )
-
-    for module_name in ("multi_expert_model_40", "multi_expert_model_38"):
-        try:
-            module = __import__(module_name, fromlist=class_names)
-            for name in class_names:
-                obj = getattr(module, name, None)
-                if obj is not None and name not in custom_objects:
-                    custom_objects[name] = obj
-        except Exception:
-            # No-op: many exported models do not need these at inference time.
-            pass
-    return custom_objects
+    # Current checkpoint uses standard layers; compile=False omits training losses.
+    return {}
 
 
 def _resolve_geometry_eval_objects(custom_objects):

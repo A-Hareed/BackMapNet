@@ -1,0 +1,819 @@
+{
+  "deployment_version": "2026.11.14.3",
+  "archive_layout": "Extract directly into the BackMapNet Git repository root.",
+  "baseline_commit": "af7208f",
+  "shared_repo_files": [
+    {
+      "path": "python_scripts/final_model_activation_test.py",
+      "bytes": 9205,
+      "sha256": "3ae4bb558a8efcd2156b30fd40248f506012fac7d855409e56e3ed6991813b6b"
+    },
+    {
+      "path": "python_scripts/metric_function_BB.py",
+      "bytes": 10004,
+      "sha256": "e194492ee41be01d86619754ed318037996adf3510f0da623bf4cb0efdb12d15"
+    },
+    {
+      "path": "python_scripts/reorder_sidechain_pdbs2.py",
+      "bytes": 11087,
+      "sha256": "f97b28d4ec8d3785dfdf41de5ef1e813206f7c50395a18a03f01abf32008b4b6"
+    },
+    {
+      "path": "python_scripts/sidechain/ff14sb_bond_lengths.py",
+      "bytes": 3359,
+      "sha256": "34228e841c3b483f815c626457c385c40480390bc5bb6840bc5c87ea8323464f"
+    },
+    {
+      "path": "python_scripts/sidechain/local_frames.py",
+      "bytes": 27799,
+      "sha256": "71e390f2840c394c84c0562782b5bbdeb99105d564463fbd54aa1d77ff8e0981"
+    },
+    {
+      "path": "python_scripts/sidechain/new_masking_test_train_split_localFrame.py",
+      "bytes": 4749,
+      "sha256": "d6bf8ad3d7109d9256f2ec374c5974d01ed7880bdf725d783a6f11bd7fb48b2b"
+    },
+    {
+      "path": "python_scripts/torsion_loss4.py",
+      "bytes": 1933,
+      "sha256": "85037231b263b1a2ecd840da6db5944d8f862b17eae610d16fb7d58198bd94ff"
+    },
+    {
+      "path": "weights/RamachandranEval_prors.npy",
+      "bytes": 1036928,
+      "sha256": "ddf638e91ca466847204d747e31c05d1a44e02e0ffe9efbfc3a2b761a44eaf4f"
+    },
+    {
+      "path": "weights/ckpt_epoch_SINGLE_BASE_37_147.keras",
+      "bytes": 41666334,
+      "sha256": "7c5e02163a2cb23e0b022e5d46f8ca17513b6894b82549cd8fc3264b78d57a8a"
+    }
+  ],
+  "files": [
+    {
+      "path": "BackMapNet.sh",
+      "bytes": 604,
+      "sha256": "93ac6e1d1090f38cd06f6cbfc2c6675bf12fd07476252b635f4fc9f6839c14e4"
+    },
+    {
+      "path": "DATA_SOURCES.md",
+      "bytes": 1158,
+      "sha256": "e6c7b7dad9b30f1905b83db0261e0d1c2ac82f1ef7737015aada5ae63ccb3dfb"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5352,
+      "sha256": "9516c357ccdef4d3de3cb7b671e319b2a473e4eed35c23a442ff3c6e50073acc"
+    },
+    {
+      "path": "backmapnet.py",
+      "bytes": 31680,
+      "sha256": "3d5d12b16a931d52030bb881b9926583b47a8538d7b2cccaa873846199bd0a7c"
+    },
+    {
+      "path": "bash_scripts/sidechain_workflow.sh",
+      "bytes": 8630,
+      "sha256": "02596a3a36694815f73b56b851ee09513ef1c1792dcc7ad4f33b5701ed54eb31"
+    },
+    {
+      "path": "bash_scripts/workflow.sh",
+      "bytes": 7610,
+      "sha256": "4b360d0fc35f13eac4c2b194c14016054c84b3530ea8820b290d4506dffdf695"
+    },
+    {
+      "path": "environment-stereo.yml",
+      "bytes": 214,
+      "sha256": "93b8074decd735538539590bcd87d78b65cd6442e153a3c05a2527244f12f3d3"
+    },
+    {
+      "path": "environment-validation.yml",
+      "bytes": 116,
+      "sha256": "4c9eb6a6f61352a218fb94e573ed23cfcd13ce5696590329e578725c3e50f54b"
+    },
+    {
+      "path": "minimization/build_contacts.py",
+      "bytes": 2157,
+      "sha256": "0ad621d87b8daa9a474e263e4ae756e31076dc820d66d371d242fe7c31668726"
+    },
+    {
+      "path": "minimization/capture_contacts.py",
+      "bytes": 2728,
+      "sha256": "618dc2d8d34cf4c96e148e0c9b7f3569f17571ee72c1d0e5cf62f1bbf0a62cdc"
+    },
+    {
+      "path": "minimization/common.py",
+      "bytes": 684,
+      "sha256": "3831d20feff3757b5420588c3bccc4f2ce5ae7ed4cd32951ac39496fdb9843d0"
+    },
+    {
+      "path": "minimization/convergence.py",
+      "bytes": 19695,
+      "sha256": "311555b7791458ad5d5acdb6f06a6ac503d8bb58243c0fabf2fb4a1d94fdab53"
+    },
+    {
+      "path": "minimization/prepare.py",
+      "bytes": 5632,
+      "sha256": "a21dcf0b42cc97388737348bc40cd0e58424df137777cffc7bab375ce6432694"
+    },
+    {
+      "path": "minimization/probe_guides.py",
+      "bytes": 16242,
+      "sha256": "57885e8ac847cb9ceeba7b795e0e6097372d687cfe73d58c77ba42289f7b8e79"
+    },
+    {
+      "path": "minimization/refine.py",
+      "bytes": 14266,
+      "sha256": "ea6e607e35a97a3c26197981fe48b0a5f43e02ebba9979f2d714cd6269322792"
+    },
+    {
+      "path": "minimization/run_molprobity.py",
+      "bytes": 5523,
+      "sha256": "d7aeff6b9c041443df5f17dcc6d7b708334151c87af6621b5c4156e608b5a2bf"
+    },
+    {
+      "path": "minimization/validation_support.py",
+      "bytes": 2498,
+      "sha256": "d8b10c3eba99bd5883d84875355b54ee2b84136ddc0e5c3e6713b8b5762d42b6"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/ideal_bond_geometry.json",
+      "bytes": 58453,
+      "sha256": "dfee057cabd48471f24859522f07dbc9c5f349a3c9578d5ca2a7de5714a04e5e"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/linked_geometry.json",
+      "bytes": 2510,
+      "sha256": "4c16c46c47330d20a9ea2aea3c603ef1cc828acc30c0b9409ba2aa9763bc8e8d"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/numba_prediction_repair.py",
+      "bytes": 13987,
+      "sha256": "08b8b3eefec17bc62448ccdd275ea2a70e2c133d1777d4a2726fff0f34a77bf8"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/prediction_preserving.py",
+      "bytes": 16733,
+      "sha256": "8bb17dd9f84e7146d3b27637964d2d5a4e3376e71c03dbb4d4b407987c4b75c4"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_cysteine.py",
+      "bytes": 3054,
+      "sha256": "3aaab1dc51a8ea03e9f753a11e6ccd78101d328c8a1048d7419b47347657c471"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_fast_body.py",
+      "bytes": 4519,
+      "sha256": "70ad70fed27c7b348f762a8a585253502b0b7a4a3d25c3fdbb883a80af799d4a"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_fast_polish.py",
+      "bytes": 5660,
+      "sha256": "b7f2c7a53bbd001bfe62d5f42c90b1cc2624c9aed55aed4124cb0c72f17e9320"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_fast_sidechain.py",
+      "bytes": 8325,
+      "sha256": "da87fb6c76724d17ecb0dca8a9315c2d3192d3252cb0b44ed25509928bf3a936"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_geometry.py",
+      "bytes": 19930,
+      "sha256": "c77c76559578c6340e056d1c9ce51c774b9ee70c74ff7f2fd2b10881aba8ae29"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_geometry_polish.py",
+      "bytes": 8481,
+      "sha256": "3381fba4bf2afa663e148faa92154203cd4cb587f699cb4313839a870f665582"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_global.py",
+      "bytes": 18669,
+      "sha256": "562ae6c199e9b0c34e4ba7c6cbca55474db053cd277e747f6f3bdc9f7c26ad40"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_lengths.py",
+      "bytes": 3616,
+      "sha256": "5876d5b1b702b328dd4218177db2e7247d5817c158a9b3f15cd90bbb187f9d51"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_local.py",
+      "bytes": 8755,
+      "sha256": "33fbff9722f193663b14c992beaaa05f56d7a9e7d20345855822c732043c70a6"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_packing.py",
+      "bytes": 10521,
+      "sha256": "107b238ad02ed645696c6f4bd1b180fde12514f6289a2973d019ab3b9c2c0ee5"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_seed.py",
+      "bytes": 3161,
+      "sha256": "b6d926721b6c95cd086c3766e9436fe0c24df103c7ddd26bea7c58e5332ebb1d"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_special.py",
+      "bytes": 2777,
+      "sha256": "342157ef1926f1637946ad1031a3cbb568b0276566842ac49a32ef19e355629e"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_jit_validation.py",
+      "bytes": 3100,
+      "sha256": "822084a52da91ec3b06b3eb25f6bc2cb5e28a2e8f45682edd0d16daa1b530a48"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/python_prediction_repair.py",
+      "bytes": 13601,
+      "sha256": "bb3db9cebae3696dd0e8c6f88dea9accbbadf1d5b9a0b639bce5a9313588026b"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/rama_projection_tables.npz",
+      "bytes": 615595,
+      "sha256": "1d2a5a44eae2092a15114d8cf5796a3156ffe054c65d4180b5d515b9b933f0d0"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/residue_geometry.json",
+      "bytes": 55056,
+      "sha256": "345e57c09a8693209d839405c3f0159356a9201ef7c99b9b65a8d2e7679cb3ee"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/restoration_projection.py",
+      "bytes": 13773,
+      "sha256": "1ec12f7ab732b7c54cf3854e02af30ef1de675c50dd4cfba8a28ddbf625ed2a0"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/rotamer_projection_tables.npz",
+      "bytes": 2850619,
+      "sha256": "72d3711f69cd689f83a7b19ae07089323f8d5066181c5a891c29b326037ca862"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/sidechain_metadata.py",
+      "bytes": 4015,
+      "sha256": "d738b82dea589f36777fef77d0a1d2029296d4f951f86d04843b1924fe3a1a86"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/sidechain_torsion_definitions.json",
+      "bytes": 21608,
+      "sha256": "4810ebf92f4e05955208f8985149d36d5f2f833e56fecd06b615b2d5195ca222"
+    },
+    {
+      "path": "python_repair_runtime/geometric_stereochemical_correction/stereo_fix.py",
+      "bytes": 38617,
+      "sha256": "b9a575a1b95ca17e34c32fad1b34e0bcd4bbab9864d300961a7570f891b0dde0"
+    },
+    {
+      "path": "python_repair_runtime/monomers/a/ALA.cif",
+      "bytes": 4675,
+      "sha256": "5ebdeb4b6dc8c3b24af5a2cecc106066c2306913623c3b2ff275aca5c77a9500"
+    },
+    {
+      "path": "python_repair_runtime/monomers/a/ARG.cif",
+      "bytes": 7627,
+      "sha256": "695c912702f54f4c1c70e77d19a856fe8efb5c1324c4d920fe7db2e2b4c93214"
+    },
+    {
+      "path": "python_repair_runtime/monomers/a/ASN.cif",
+      "bytes": 5623,
+      "sha256": "65fe58e5c9235c2d849c45d36ff9a14c3e5c0641c54a09aeea55327d1cf58a8f"
+    },
+    {
+      "path": "python_repair_runtime/monomers/a/ASP.cif",
+      "bytes": 5177,
+      "sha256": "417bcbfba108064da72e35dfffef1761c1a88d763d1326cda78db0d60eb5c258"
+    },
+    {
+      "path": "python_repair_runtime/monomers/c/CYS.cif",
+      "bytes": 4873,
+      "sha256": "b3fd383a1a9cb284ab7258ef5f90d84b9180189a5b8b7ecdc5ebac318bab82c8"
+    },
+    {
+      "path": "python_repair_runtime/monomers/g/GLN.cif",
+      "bytes": 6217,
+      "sha256": "395bb28f4946135c195817c6b567d9360bb2ee7cf40ed4528d2f39fe6bdfd66f"
+    },
+    {
+      "path": "python_repair_runtime/monomers/g/GLU.cif",
+      "bytes": 5747,
+      "sha256": "bcb6406f28bfa3bd6b43e40ada7b3f0985173bff8b4347093a2039745bb6bac5"
+    },
+    {
+      "path": "python_repair_runtime/monomers/g/GLY.cif",
+      "bytes": 3898,
+      "sha256": "f58787369bcdfef451870724f8a60734d8a6f7fa115d07f6905a82f8de8e56b9"
+    },
+    {
+      "path": "python_repair_runtime/monomers/h/HIS.cif",
+      "bytes": 6889,
+      "sha256": "4a278d233619716c970678b313cb6c10edf252044128cac0e3106fee78de4b3b"
+    },
+    {
+      "path": "python_repair_runtime/monomers/i/ILE.cif",
+      "bytes": 6523,
+      "sha256": "0b69876d4631eddb1f82b478e8865165e88dbcca9bdf1b277ff3aa3e3da200d6"
+    },
+    {
+      "path": "python_repair_runtime/monomers/l/LEU.cif",
+      "bytes": 6458,
+      "sha256": "f030253b830dd6e9391933e271369bb21f29fb6d3b96a473e1fc899efa269597"
+    },
+    {
+      "path": "python_repair_runtime/monomers/l/LYS.cif",
+      "bytes": 6921,
+      "sha256": "ecd69367cf7219405ea550a19bd806a370fb4e8fefe0b7f29ee9b899af2d18f3"
+    },
+    {
+      "path": "python_repair_runtime/monomers/m/MET.cif",
+      "bytes": 5976,
+      "sha256": "12ce4fff0331eb186bf679c5f875b929d329689bc19f7b214111c8e56ba91b4f"
+    },
+    {
+      "path": "python_repair_runtime/monomers/p/PHE.cif",
+      "bytes": 7227,
+      "sha256": "d3bd81c6d2a5bfa420f2b5bd6adbb9011ba5bc29d1c07dbeff3b436c879826c1"
+    },
+    {
+      "path": "python_repair_runtime/monomers/p/PRO.cif",
+      "bytes": 6439,
+      "sha256": "1f25a8aad297357274cbd1dda5a756499d647773f54923abb06d7faa78ead689"
+    },
+    {
+      "path": "python_repair_runtime/monomers/s/SER.cif",
+      "bytes": 4878,
+      "sha256": "a40023a7688f853c033bb10a082ea56735d37a15f2e8e65d6134f8ffc93f2d7f"
+    },
+    {
+      "path": "python_repair_runtime/monomers/t/THR.cif",
+      "bytes": 5534,
+      "sha256": "e5aaedccbca2b2679ac7a66c4ec96a34894760fbf46cccb01b2ced772bf59c35"
+    },
+    {
+      "path": "python_repair_runtime/monomers/t/TRP.cif",
+      "bytes": 8839,
+      "sha256": "27f3f385e7773758f23444a2e695d90584661af121f4373aea219fc98102826a"
+    },
+    {
+      "path": "python_repair_runtime/monomers/t/TYR.cif",
+      "bytes": 7503,
+      "sha256": "ec7cb41e1c7af58305816cf45ec3bd1fb414b93f09b6f38aca727b8300218196"
+    },
+    {
+      "path": "python_repair_runtime/monomers/v/VAL.cif",
+      "bytes": 5876,
+      "sha256": "f18cd73d2a8c4be073e6c7bf93a4a787987ee633ecd793427a42dc4dc9291a75"
+    },
+    {
+      "path": "python_repair_runtime/support/cg_ring_repair.py",
+      "bytes": 3127,
+      "sha256": "5364068b5a0739153886721a90b71af26a6173962d662d9c8f0e8ed4bae4e4ee"
+    },
+    {
+      "path": "python_repair_runtime/support/pattern_repair.py",
+      "bytes": 5022,
+      "sha256": "c0a8456b22ff60342682ddb8dd56ca630cfd6a31ae9184f1cbc7ec70e68278cb"
+    },
+    {
+      "path": "python_repair_runtime/support/prepared_direct_seed.py",
+      "bytes": 13449,
+      "sha256": "983dbbda7a2f4c86a167c7cf8bd8679a5ac4a9ab9e79cdc9b2b8f6615afdebf3"
+    },
+    {
+      "path": "python_repair_runtime/support/shape_templates.py",
+      "bytes": 13045,
+      "sha256": "369c77a98b29f3dc8cd34be137a611386889f7f507ef86708baac5af178989b2"
+    },
+    {
+      "path": "python_scripts/AA_subset_ml3.py",
+      "bytes": 20927,
+      "sha256": "e4773506195b6e339058165ea25558125c3042bae64f5585df8bb1585f1fbe4e"
+    },
+    {
+      "path": "python_scripts/MakePDB_temp.py",
+      "bytes": 23701,
+      "sha256": "f4caa9d58e42594d67fcb87072679dcc821272da6db1c79c976101210d596ba1"
+    },
+    {
+      "path": "python_scripts/backbone_local_frame.py",
+      "bytes": 10723,
+      "sha256": "82d1dd87aa1b3799868e6a1bb962bf84dda7b78a43054e662e392d37f7d90ec3"
+    },
+    {
+      "path": "python_scripts/backone_scripts/new_reverse_scaling.py",
+      "bytes": 20837,
+      "sha256": "c56140f682b8a4c5358119c1979271d0a9e3b9a6deefaae27f549af9979978f7"
+    },
+    {
+      "path": "python_scripts/backone_scripts/no_overlap.py",
+      "bytes": 3836,
+      "sha256": "1d340a5cd72863b4c41981526b169efef55a6644a8e5532e7a2be00286d8e159"
+    },
+    {
+      "path": "python_scripts/backone_scripts/run_reverse_scaling_batch.py",
+      "bytes": 10822,
+      "sha256": "37562ebf5e86ef59f81f4ebb9359303819013adbf38752bf92069c7f7bfcb7bc"
+    },
+    {
+      "path": "python_scripts/denorm.py",
+      "bytes": 58439,
+      "sha256": "a509db5f815b6b1fdc3da8e448288b4e336451a766576d83f8d414a865395348"
+    },
+    {
+      "path": "python_scripts/evaluate3.py",
+      "bytes": 23317,
+      "sha256": "3b2c5864d85a350a8264da4ebe6ea2f024d2ec721d165502668869c0742bba32"
+    },
+    {
+      "path": "python_scripts/pdb_preprocess_fast.py",
+      "bytes": 24424,
+      "sha256": "96f859b6c911ef45f08f61e7ce320d164eef9646f57e4ece471cfc37f6cf3e12"
+    },
+    {
+      "path": "python_scripts/reAttachment.py",
+      "bytes": 6945,
+      "sha256": "b93d276032082aa03c45a697421b1c63ec2f03e883884420f784f91f1321a8ba"
+    },
+    {
+      "path": "python_scripts/reconstruct_arr.py",
+      "bytes": 20125,
+      "sha256": "37e78d8357a50970c5c3b5525b6b420a984e4d1299354a5de460b612e20d8b9c"
+    },
+    {
+      "path": "python_scripts/sidechain/load_model.py",
+      "bytes": 14423,
+      "sha256": "bc10652e0d18affd25e56b788d9217fad622f569218e8d64759be0244904d33b"
+    },
+    {
+      "path": "python_scripts/stereochemistry_array.py",
+      "bytes": 3679,
+      "sha256": "d9630a117b98b146a708fed8071f9efec6e981ee61f445224f936b171a8295f7"
+    },
+    {
+      "path": "python_scripts/stereochemistry_python.py",
+      "bytes": 13621,
+      "sha256": "30e746ec8e2cf1edb9c8c22cf676bca7cc4a9aceab286a9ced5b23ed8aaad452"
+    },
+    {
+      "path": "requirements-inference.txt",
+      "bytes": 104,
+      "sha256": "a4dc97485fa546b302f1ba48d06cfebbc033aa7574eb55edb6af7c5f63d25d8d"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-cispro.data",
+      "bytes": 214777,
+      "sha256": "143a3004668baefaf6749bd9c2acbe829d3b1a93059c74ba766b04f1e00f43ab"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-cispro.pickle",
+      "bytes": 65030,
+      "sha256": "3dd0a1644243578c483c2b9394acb2c53fa55f376510bb72cc99f4391bc17dc3"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-general-noGPIVpreP.data",
+      "bytes": 891343,
+      "sha256": "ccdbc6a201ca2510119e77b0dd169ca2cdea7f2c9ed348555a3b1129f8c2b00a"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-general-noGPIVpreP.pickle",
+      "bytes": 167999,
+      "sha256": "a61c01c8d46a03f0c93b374d24ecc0ed86167bda6cf01bab51616d67a1d40d09"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-gly-sym.data",
+      "bytes": 946529,
+      "sha256": "89c75a5ac036ff3309c51b46a2412f30137827abaff4606209ed41e04fcba637"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-gly-sym.pickle",
+      "bytes": 176958,
+      "sha256": "e1555281dfafbb94f0b4960325756f162109cc49826a89b54f136aec4262e35d"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-ileval-nopreP.data",
+      "bytes": 704470,
+      "sha256": "567e1318128a50b8f44362427bf717d564749936d22d5dbfd34e5b0c17819276"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-ileval-nopreP.pickle",
+      "bytes": 138820,
+      "sha256": "8def3402478a87ebc0e8039b921adab144263eed91ceee120835cbd16635a84b"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-prepro-noGP.data",
+      "bytes": 574864,
+      "sha256": "1cc10b92911d47ca775f0a8131a029b42634dbe26364cece4cfdc8c85b9c3fab"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-prepro-noGP.pickle",
+      "bytes": 119046,
+      "sha256": "4ea9ef37b4a7c0a2a7e6d74805a31411be5be2eb25c42839e3643b5772089e50"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-transpro.data",
+      "bytes": 308700,
+      "sha256": "092b4c0bcd2fe846a063000c83d13cbe62ff43b2dafd67ecb8a47042cce747ec"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rama8000-transpro.pickle",
+      "bytes": 78927,
+      "sha256": "046e6500bcc58773c50be03de2472aafe1a3cbc41a39dab71cbf5a36e702a3dd"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-arg.data",
+      "bytes": 19357848,
+      "sha256": "7632f3b256c1cb9adfcdb9b9498f9d8ce6f7a7d641f668e4929e98718f6f52c9"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-arg.pickle",
+      "bytes": 3875213,
+      "sha256": "ad76d14150fc18057099bd642992eb1132ae363fc4fa15b76c6021b1adfcfa8d"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-asn.data",
+      "bytes": 125873,
+      "sha256": "fa42b353e8c8fe662d78764f8346d8c65d8cc2a2fcbdb9681a8e3244cf39a5e1"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-asn.pickle",
+      "bytes": 24874,
+      "sha256": "271b2ce4174efdca4cb2bafe026be2a5245c3dcb6f9815bd9e930d60080dad8a"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-asp.data",
+      "bytes": 74878,
+      "sha256": "a144e6188b5358fa34b0ac2e81a2ee80446384bf7cec62d1dabf1eaf817f82c6"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-asp.pickle",
+      "bytes": 14528,
+      "sha256": "213f3ddcd37c58d1c3e227f350b24511fb433871b781fb007e4565d3805c43a7"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-cys.data",
+      "bytes": 8952,
+      "sha256": "1d4a83389f6fd5c6ddb73799ca42927c80c62db7c742361df44a740155e60484"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-cys.pickle",
+      "bytes": 2269,
+      "sha256": "8e4d097467b4b21a642c05085e66875da306fad08a0c17260e6bf67f81d7dcbd"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-gln.data",
+      "bytes": 1859746,
+      "sha256": "4182caba7f26506522365d6b4e7ec940f010ecbb32bcd536011496a9ecd506ad"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-gln.pickle",
+      "bytes": 333834,
+      "sha256": "12e44cf318f0a5b3671431baa6f9e1269925afb0d5eb41af55bae6d5aabfccb5"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-glu.data",
+      "bytes": 1516474,
+      "sha256": "e4806705048e0a8e750c3848f5db1f9b5d4b52bec95ac243da6a5794c26af2e4"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-glu.pickle",
+      "bytes": 197057,
+      "sha256": "9b0e8893289fc31024bfbbd7c6af0fa2aa83c6c926c6aaaa866606f27e49dee4"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-his.data",
+      "bytes": 127847,
+      "sha256": "42885096613cc8e75416a837304e353b37f0104d3838b3ba348b92b027c7ebdd"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-his.pickle",
+      "bytes": 25187,
+      "sha256": "3c4a88e2d86ef8e4a4c672dcee2f8c50d69633c42b6cb27f1461f348f5020833"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-ile.data",
+      "bytes": 92052,
+      "sha256": "381cb7275d5490720dc94361a1eaf3561fb7f2e75ecb1c5bd8badd4698f42590"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-ile.pickle",
+      "bytes": 19475,
+      "sha256": "1373611a4e974ea98f3a9f250a169576e7c6f4b3e944db885ba039ed7a1c4168"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-leu.data",
+      "bytes": 109079,
+      "sha256": "d938e27e4b1bd6e6afeb0a62b157e57e70ff3d0d1a31fee5052d5ff01217f20e"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-leu.pickle",
+      "bytes": 22158,
+      "sha256": "151ff4e81a5f6272e6843cbab4a2433728afda73e3385cd8c607cf12647c31c4"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-lys.data",
+      "bytes": 14206735,
+      "sha256": "2ba990118adb9ef63e2e230a89675b7ba4b7d1bdfd4b9d703c0f1f8079d835e9"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-lys.pickle",
+      "bytes": 3278911,
+      "sha256": "0dce3e8b03e5cd2022e429286fee989c678dcfe01fc3574f2f60c110d658b432"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-met.data",
+      "bytes": 1441227,
+      "sha256": "1ff4dc554a85a34cd53b16e1276277c772caa810a0f7fc0cf7938af1cfda7603"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-met.pickle",
+      "bytes": 278664,
+      "sha256": "6241376c10b5dea7c84f1e14c376db5924e35ba6b8eb96d4cb13b47ca0669035"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-phetyr.data",
+      "bytes": 62967,
+      "sha256": "50fb18a362cb114478e9c5e8375eb28f8c49403c3e44af03fd6e8dd17c5a3a88"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-phetyr.pickle",
+      "bytes": 12645,
+      "sha256": "2a74334cb8e292a4a49e723f3d676f6aa87d31b2d9314482ddf2fec14064e35c"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-pro.data",
+      "bytes": 2600,
+      "sha256": "63836f5d6ea38af5b413094811266d9cd320f9a1cfdbad2e180be38030a808e1"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-pro.pickle",
+      "bytes": 1090,
+      "sha256": "54ba8fe5f8cb8d078083d3f6abdc5f8dc92eb716b020b420ec9f6233516e1683"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-ser.data",
+      "bytes": 9664,
+      "sha256": "29cfe12bbd2e5d83c26ad56e139f088275989748e097306cd7a3e230c5b062c8"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-ser.pickle",
+      "bytes": 2400,
+      "sha256": "a21c12600b558fc8ec6854aceb3d322990c98a848f085f6f3ebb067333ff53de"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-thr.data",
+      "bytes": 9579,
+      "sha256": "22a824fefb6ce9b55d2f6a394465b58527196e4530669b4ac6009e3ca989327a"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-thr.pickle",
+      "bytes": 2384,
+      "sha256": "d0ad1e64c437a1872036b3f44897b9bb87ccbfbb83e600b9635345530efbd80d"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-trp.data",
+      "bytes": 117801,
+      "sha256": "a08b04e57f485898d0bcf22a2fe0f61acdd3401fb9bd84f0715c7a6971c7d7b7"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-trp.pickle",
+      "bytes": 23994,
+      "sha256": "6249aff5c2bd57d8d781c710ac0a9249d2c4085dc31b80279a46a76aa15dee39"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-val.data",
+      "bytes": 9661,
+      "sha256": "38ab7a37fe6fcff545160f2bb620a3ae4b20a9a033de838049a0b141997e3660"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rota8000-val.pickle",
+      "bytes": 2402,
+      "sha256": "19de2f73475e7475e5057c4e50f87a37ec7f8c874e9442133125e53cbec9bb7a"
+    },
+    {
+      "path": "validation_data/molprobity_reference/chem_data/rotarama_data/rotarama.dlite",
+      "bytes": 4358,
+      "sha256": "04f90a1a526fa046e83892502e25fb562db46a07c9c899c59ae81ce463f6f98a"
+    },
+    {
+      "path": "validation_data/molprobity_reference/download_manifest.json",
+      "bytes": 9918,
+      "sha256": "f71f1b97ec21df7b1d0eee67bff1643237420510a01241328624075ecf5eef6b"
+    },
+    {
+      "path": "validation_data/mon_lib/a/ALA.cif",
+      "bytes": 4675,
+      "sha256": "5ebdeb4b6dc8c3b24af5a2cecc106066c2306913623c3b2ff275aca5c77a9500"
+    },
+    {
+      "path": "validation_data/mon_lib/a/ARG.cif",
+      "bytes": 7627,
+      "sha256": "695c912702f54f4c1c70e77d19a856fe8efb5c1324c4d920fe7db2e2b4c93214"
+    },
+    {
+      "path": "validation_data/mon_lib/a/ASN.cif",
+      "bytes": 5623,
+      "sha256": "65fe58e5c9235c2d849c45d36ff9a14c3e5c0641c54a09aeea55327d1cf58a8f"
+    },
+    {
+      "path": "validation_data/mon_lib/a/ASP.cif",
+      "bytes": 5177,
+      "sha256": "417bcbfba108064da72e35dfffef1761c1a88d763d1326cda78db0d60eb5c258"
+    },
+    {
+      "path": "validation_data/mon_lib/c/CYS.cif",
+      "bytes": 4873,
+      "sha256": "b3fd383a1a9cb284ab7258ef5f90d84b9180189a5b8b7ecdc5ebac318bab82c8"
+    },
+    {
+      "path": "validation_data/mon_lib/ener_lib.cif",
+      "bytes": 110141,
+      "sha256": "397e8d734cfacd75affcb6d29e0b2aec0fbfadf4c29d958d8f40ec3991138b47"
+    },
+    {
+      "path": "validation_data/mon_lib/g/GLN.cif",
+      "bytes": 6217,
+      "sha256": "395bb28f4946135c195817c6b567d9360bb2ee7cf40ed4528d2f39fe6bdfd66f"
+    },
+    {
+      "path": "validation_data/mon_lib/g/GLU.cif",
+      "bytes": 5747,
+      "sha256": "bcb6406f28bfa3bd6b43e40ada7b3f0985173bff8b4347093a2039745bb6bac5"
+    },
+    {
+      "path": "validation_data/mon_lib/g/GLY.cif",
+      "bytes": 3898,
+      "sha256": "f58787369bcdfef451870724f8a60734d8a6f7fa115d07f6905a82f8de8e56b9"
+    },
+    {
+      "path": "validation_data/mon_lib/h/HIS.cif",
+      "bytes": 6889,
+      "sha256": "4a278d233619716c970678b313cb6c10edf252044128cac0e3106fee78de4b3b"
+    },
+    {
+      "path": "validation_data/mon_lib/i/ILE.cif",
+      "bytes": 6523,
+      "sha256": "0b69876d4631eddb1f82b478e8865165e88dbcca9bdf1b277ff3aa3e3da200d6"
+    },
+    {
+      "path": "validation_data/mon_lib/l/LEU.cif",
+      "bytes": 6458,
+      "sha256": "f030253b830dd6e9391933e271369bb21f29fb6d3b96a473e1fc899efa269597"
+    },
+    {
+      "path": "validation_data/mon_lib/l/LYS.cif",
+      "bytes": 6921,
+      "sha256": "ecd69367cf7219405ea550a19bd806a370fb4e8fefe0b7f29ee9b899af2d18f3"
+    },
+    {
+      "path": "validation_data/mon_lib/list/geostd_list.cif",
+      "bytes": 44141,
+      "sha256": "517e554cae815a83644306b5e52b2a7a81e5cca0fce8720dd78b56dd584e16fe"
+    },
+    {
+      "path": "validation_data/mon_lib/list/mon_lib_list.cif",
+      "bytes": 4037176,
+      "sha256": "9356cc9becb093a0c2d638922f8359522ed9e57e33782418a24a623f40a85c0d"
+    },
+    {
+      "path": "validation_data/mon_lib/m/MET.cif",
+      "bytes": 5976,
+      "sha256": "12ce4fff0331eb186bf679c5f875b929d329689bc19f7b214111c8e56ba91b4f"
+    },
+    {
+      "path": "validation_data/mon_lib/p/PHE.cif",
+      "bytes": 7227,
+      "sha256": "d3bd81c6d2a5bfa420f2b5bd6adbb9011ba5bc29d1c07dbeff3b436c879826c1"
+    },
+    {
+      "path": "validation_data/mon_lib/p/PRO.cif",
+      "bytes": 6439,
+      "sha256": "1f25a8aad297357274cbd1dda5a756499d647773f54923abb06d7faa78ead689"
+    },
+    {
+      "path": "validation_data/mon_lib/s/SER.cif",
+      "bytes": 4878,
+      "sha256": "a40023a7688f853c033bb10a082ea56735d37a15f2e8e65d6134f8ffc93f2d7f"
+    },
+    {
+      "path": "validation_data/mon_lib/t/THR.cif",
+      "bytes": 5534,
+      "sha256": "e5aaedccbca2b2679ac7a66c4ec96a34894760fbf46cccb01b2ced772bf59c35"
+    },
+    {
+      "path": "validation_data/mon_lib/t/TRP.cif",
+      "bytes": 8839,
+      "sha256": "27f3f385e7773758f23444a2e695d90584661af121f4373aea219fc98102826a"
+    },
+    {
+      "path": "validation_data/mon_lib/t/TYR.cif",
+      "bytes": 7503,
+      "sha256": "ec7cb41e1c7af58305816cf45ec3bd1fb414b93f09b6f38aca727b8300218196"
+    },
+    {
+      "path": "validation_data/mon_lib/v/VAL.cif",
+      "bytes": 5876,
+      "sha256": "f18cd73d2a8c4be073e6c7bf93a4a787987ee633ecd793427a42dc4dc9291a75"
+    },
+    {
+      "path": "weights/continued_refined26_model9_check_epoch_07.keras",
+      "bytes": 12734248,
+      "sha256": "3a38da66a84f8da8ad59a80d36a26be9c94b1d4082eb62a289bf1d0300c075ad"
+    }
+  ]
+}

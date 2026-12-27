@@ -33,7 +33,8 @@ Optional:
   argv[7+] --bond-fix-soft        : use restrained soft correction instead of hard snapping
   argv[7+] --bond-fix-alpha X     : soft correction strength (0..1), default 0.2
   argv[7+] --bond-fix-smooth-width X : smooth turn-on width (Angstrom), default 0.05
-  argv[7+] --bond-fix-non-ring-only  : skip ring-containing sidechains (HIS/PHE/TYR/TRP/PRO)
+  argv[7+] --bond-fix-non-ring-only  : skip aromatic ring-core bonds while still
+                                       correcting substituent/link bonds and PRO
   argv[7+] --ring-fix                : ring-shape correction using rigid template fit
   argv[7+] --ring-template-pdb PATH  : PDB used to build ring templates (default: frame_BackMapNet_V3_13.pdb)
   argv[7+] --ring-template-source X  : one of {pdb, ccd}; default pdb
@@ -42,6 +43,14 @@ Optional:
   argv[7+] --ring-template-cache-dir : cache dir for downloaded CCD CIF files
                                        (default: .ring_template_cache)
   argv[7+] --ring-fix-alpha X        : blend toward fitted ring template (0..1), default 0.25
+  argv[7+] --functional-group-fix    : project rigid ASP/GLU/ASN/GLN/ARG groups
+                                       onto CCD templates
+  argv[7+] --functional-group-fix-alpha X
+                                     : blend toward the fitted group template (0..1),
+                                       default 0.25
+  argv[7+] --functional-group-angle-threshold X
+                                     : only project groups whose maximum template-angle
+                                       error exceeds X degrees, default 15
 
 Outputs:
   out_file.npy : (N, 3*total_atoms) all-atom coords in ORIGINAL all-atom ordering
@@ -70,6 +79,9 @@ ring_template_pdb = "frame_BackMapNet_V3_13.pdb"
 ring_template_source = "pdb"
 ring_template_cache_dir = ".ring_template_cache"
 ring_fix_alpha = 0.25
+apply_functional_group_fix = False
+functional_group_fix_alpha = 0.25
+functional_group_angle_threshold = 15.0
 
 extra_positional = []
 extra_args = sys.argv[7:]
@@ -132,6 +144,23 @@ while i_arg < len(extra_args):
         ring_fix_alpha = float(extra_args[i_arg + 1])
         if ring_fix_alpha < 0.0 or ring_fix_alpha > 1.0:
             raise ValueError("--ring-fix-alpha must be in [0,1]")
+        i_arg += 2
+    elif tok == "--functional-group-fix":
+        apply_functional_group_fix = True
+        i_arg += 1
+    elif tok == "--functional-group-fix-alpha":
+        if i_arg + 1 >= len(extra_args):
+            raise ValueError("--functional-group-fix-alpha requires a numeric value")
+        functional_group_fix_alpha = float(extra_args[i_arg + 1])
+        if functional_group_fix_alpha < 0.0 or functional_group_fix_alpha > 1.0:
+            raise ValueError("--functional-group-fix-alpha must be in [0,1]")
+        i_arg += 2
+    elif tok == "--functional-group-angle-threshold":
+        if i_arg + 1 >= len(extra_args):
+            raise ValueError("--functional-group-angle-threshold requires a numeric value")
+        functional_group_angle_threshold = float(extra_args[i_arg + 1])
+        if functional_group_angle_threshold < 0.0:
+            raise ValueError("--functional-group-angle-threshold must be >= 0")
         i_arg += 2
     elif tok.startswith("-"):
         raise ValueError(f"Unknown option: {tok}")
@@ -213,6 +242,23 @@ def _bond_key(a, b):
     return (a, b) if a <= b else (b, a)
 
 
+AROMATIC_RING_ATOMS = {
+    "PHE": {"CG", "CD1", "CE1", "CZ", "CE2", "CD2"},
+    "HIS": {"CG", "ND1", "CE1", "NE2", "CD2"},
+    "TYR": {"CG", "CD1", "CE1", "CZ", "CE2", "CD2"},
+    "TRP": {"CG", "CD1", "NE1", "CE2", "CZ2", "CH2", "CZ3", "CE3", "CD2"},
+}
+
+
+def _atom_name_for_order(resname, atom_name, atom_to_idx):
+    """Resolve force-field atom aliases to the model/PDB atom ordering."""
+    if atom_name in atom_to_idx:
+        return atom_name
+    if resname == "ILE" and atom_name == "CD1" and "CD" in atom_to_idx:
+        return "CD"
+    return atom_name
+
+
 def build_atom_bond_plan(atom_order, ff14_table, non_ring_only=False):
     """
     Build per-residue atom-parent bond plans from ff14 sidechain bonds.
@@ -231,8 +277,6 @@ def build_atom_bond_plan(atom_order, ff14_table, non_ring_only=False):
         res: {_bond_key(a, b): float(v) for (a, b), v in pairs.items()}
         for res, pairs in ff14_table.items()
     }
-    ring_residues = {"HIS", "PHE", "TYR", "TRP", "PRO"}
-
     bond_plan_by_res = {}
     for resname, bead_map in atom_order.items():
         ordered_beads = sorted(bead_map.keys())
@@ -241,21 +285,17 @@ def build_atom_bond_plan(atom_order, ff14_table, non_ring_only=False):
             atom_names.extend(bead_map[bead_num])
 
         n_atoms = len(atom_names)
-        if non_ring_only and resname in ring_residues:
-            bond_plan_by_res[resname] = {
-                "parent_idx": -np.ones((n_atoms,), dtype=np.int32),
-                "ideal_len": np.full((n_atoms,), np.nan, dtype=np.float32),
-                "apply_order": np.asarray([], dtype=np.int32),
-                "bond_count": 0,
-            }
-            continue
-
         atom_to_idx = {name: idx for idx, name in enumerate(atom_names)}
         res_lookup = ff14_lookup.get(resname, {})
+        ring_atoms = AROMATIC_RING_ATOMS.get(resname, set())
 
         # Undirected adjacency of sidechain atom graph with ideal bond lengths.
         neigh = [[] for _ in range(n_atoms)]
         for (a, b), ideal in res_lookup.items():
+            a = _atom_name_for_order(resname, a, atom_to_idx)
+            b = _atom_name_for_order(resname, b, atom_to_idx)
+            if non_ring_only and a in ring_atoms and b in ring_atoms:
+                continue
             if a in atom_to_idx and b in atom_to_idx:
                 ia = atom_to_idx[a]
                 ib = atom_to_idx[b]
@@ -373,11 +413,72 @@ def hard_correct_atom_bonds_in_angstrom(
 
 
 RING_ATOMS_BY_RES = {
-    "PHE": ["CG", "CD1", "CE1", "CZ", "CE2", "CD2"],
-    "HIS": ["CG", "ND1", "CE1", "NE2", "CD2"],
-    "TYR": ["CG", "CD1", "CE1", "CZ", "CE2", "CD2"],
-    # Fused indole system in sidechain-only ordering.
-    "TRP": ["CG", "CD1", "NE1", "CE2", "CZ2", "CH2", "CZ3", "CE3", "CD2"],
+    resname: list(atom_names)
+    for resname, atom_names in {
+        "PHE": ("CG", "CD1", "CE1", "CZ", "CE2", "CD2"),
+        "HIS": ("CG", "ND1", "CE1", "NE2", "CD2"),
+        "TYR": ("CG", "CD1", "CE1", "CZ", "CE2", "CD2"),
+        # Fused indole system in sidechain-only ordering.
+        "TRP": ("CG", "CD1", "NE1", "CE2", "CZ2", "CH2", "CZ3", "CE3", "CD2"),
+    }.items()
+}
+
+
+# Small, locally rigid non-ring groups. ``atoms`` are ordered exactly as the
+# CCD template is loaded. ``parent`` and ``anchor`` stay fixed; only ``moving``
+# atoms are blended toward the template.  The parent->anchor axis and the first
+# moving atom determine the fitted pose, preserving the model's local/CG-guided
+# orientation while correcting the internal geometry.
+FUNCTIONAL_GROUPS_BY_RES = {
+    "ASP": {
+        "atoms": ("CB", "CG", "OD1", "OD2"),
+        "parent": "CB",
+        "anchor": "CG",
+        "moving": ("OD1", "OD2"),
+        "angles": (("CB", "CG", "OD1"), ("CB", "CG", "OD2"), ("OD1", "CG", "OD2")),
+        "bond_steps": (("CG", "OD1", ("OD1",)), ("CG", "OD2", ("OD2",))),
+    },
+    "GLU": {
+        "atoms": ("CG", "CD", "OE1", "OE2"),
+        "parent": "CG",
+        "anchor": "CD",
+        "moving": ("OE1", "OE2"),
+        "angles": (("CG", "CD", "OE1"), ("CG", "CD", "OE2"), ("OE1", "CD", "OE2")),
+        "bond_steps": (("CD", "OE1", ("OE1",)), ("CD", "OE2", ("OE2",))),
+    },
+    "ASN": {
+        "atoms": ("CB", "CG", "OD1", "ND2"),
+        "parent": "CB",
+        "anchor": "CG",
+        "moving": ("OD1", "ND2"),
+        "angles": (("CB", "CG", "OD1"), ("CB", "CG", "ND2"), ("OD1", "CG", "ND2")),
+        "bond_steps": (("CG", "OD1", ("OD1",)), ("CG", "ND2", ("ND2",))),
+    },
+    "GLN": {
+        "atoms": ("CG", "CD", "OE1", "NE2"),
+        "parent": "CG",
+        "anchor": "CD",
+        "moving": ("OE1", "NE2"),
+        "angles": (("CG", "CD", "OE1"), ("CG", "CD", "NE2"), ("OE1", "CD", "NE2")),
+        "bond_steps": (("CD", "OE1", ("OE1",)), ("CD", "NE2", ("NE2",))),
+    },
+    "ARG": {
+        "atoms": ("CD", "NE", "CZ", "NH1", "NH2"),
+        "parent": "CD",
+        "anchor": "NE",
+        "moving": ("CZ", "NH1", "NH2"),
+        "angles": (("CD", "NE", "CZ"), ("NE", "CZ", "NH1"), ("NE", "CZ", "NH2"), ("NH1", "CZ", "NH2")),
+        "bond_steps": (
+            ("NE", "CZ", ("CZ", "NH1", "NH2")),
+            ("CZ", "NH1", ("NH1",)),
+            ("CZ", "NH2", ("NH2",)),
+        ),
+    },
+}
+
+FUNCTIONAL_GROUP_ATOMS_BY_RES = {
+    resname: list(spec["atoms"])
+    for resname, spec in FUNCTIONAL_GROUPS_BY_RES.items()
 }
 
 
@@ -750,6 +851,250 @@ def ring_correct_residue(atom_xyz, ring_idx, template, alpha=0.25):
         atom_xyz[:, ring_idx, :] = (1.0 - a) * x_pred + a * x_fit
     return atom_xyz
 
+
+def _orthonormal_axis_frame(axis, reference, eps=1e-8):
+    """Build right-handed frames whose first axis follows ``axis``.
+
+    ``reference`` fixes rotation about that axis. Inputs may be shape ``(3,)``
+    or ``(N,3)``; returned matrices store the three frame axes as columns.
+    """
+    axis = np.asarray(axis, dtype=np.float32)
+    reference = np.asarray(reference, dtype=np.float32)
+    axis_norm = np.linalg.norm(axis, axis=-1, keepdims=True)
+    e1 = axis / np.maximum(axis_norm, np.float32(eps))
+
+    reference_perp = reference - np.sum(reference * e1, axis=-1, keepdims=True) * e1
+    perp_norm = np.linalg.norm(reference_perp, axis=-1, keepdims=True)
+
+    # Deterministic fallback for a reference vector parallel to the axis.
+    least_parallel = np.argmin(np.abs(e1), axis=-1)
+    fallback = np.eye(3, dtype=np.float32)[least_parallel]
+    fallback_perp = fallback - np.sum(fallback * e1, axis=-1, keepdims=True) * e1
+    reference_perp = np.where(perp_norm > np.float32(eps), reference_perp, fallback_perp)
+    e2 = reference_perp / np.maximum(
+        np.linalg.norm(reference_perp, axis=-1, keepdims=True), np.float32(eps)
+    )
+    e3 = np.cross(e1, e2)
+    return np.stack((e1, e2, e3), axis=-1)
+
+
+def _template_on_predicted_axis(
+    predicted,
+    template,
+    parent_position,
+    anchor_position,
+    reference_position,
+):
+    """Place an ideal template using the predicted parent-anchor axis and twist."""
+    template = np.asarray(template, dtype=np.float32)
+    predicted = np.asarray(predicted, dtype=np.float32)
+
+    source_origin = template[anchor_position]
+    source_relative = template - source_origin
+    source_frame = _orthonormal_axis_frame(
+        template[parent_position] - source_origin,
+        template[reference_position] - source_origin,
+    )
+    template_local = source_relative @ source_frame
+
+    predicted_origin = predicted[:, anchor_position, :]
+    target_frame = _orthonormal_axis_frame(
+        predicted[:, parent_position, :] - predicted_origin,
+        predicted[:, reference_position, :] - predicted_origin,
+    )
+    target_relative = np.einsum("mj,nkj->nmk", template_local, target_frame)
+    return target_relative + predicted_origin[:, None, :]
+
+
+def _angles_degrees(atom_xyz, angle_positions, eps=1e-8):
+    """Return batched angles for local integer triplets, in degrees."""
+    values = []
+    for first, center, last in angle_positions:
+        left = atom_xyz[:, first, :] - atom_xyz[:, center, :]
+        right = atom_xyz[:, last, :] - atom_xyz[:, center, :]
+        cross_norm = np.linalg.norm(np.cross(left, right), axis=1)
+        dot = np.sum(left * right, axis=1)
+        valid = (
+            np.linalg.norm(left, axis=1) > np.float32(eps)
+        ) & (np.linalg.norm(right, axis=1) > np.float32(eps))
+        angle = np.degrees(np.arctan2(cross_norm, dot)).astype(np.float32)
+        values.append(np.where(valid, angle, np.float32(0.0)))
+    return np.stack(values, axis=1)
+
+
+def functional_group_correct_residue(
+    atom_xyz,
+    group_idx,
+    template,
+    resname,
+    group_spec,
+    angle_threshold_degrees=15.0,
+    alpha=0.25,
+):
+    """Softly project a locally rigid functional group onto a CCD template.
+
+    The parent and anchor atoms never move. The ideal template is oriented by
+    their predicted axis and by the first moving atom, so the network/CG pose is
+    retained while distal bond angles and planar geometry are improved.
+
+    Returns the coordinates, number of corrected frame/residue instances, and
+    maximum pre-projection angle error for each frame.
+    """
+    atom_names = tuple(group_spec["atoms"])
+    position_by_name = {name: idx for idx, name in enumerate(atom_names)}
+    parent_position = position_by_name[group_spec["parent"]]
+    anchor_position = position_by_name[group_spec["anchor"]]
+    moving_positions = np.asarray(
+        [position_by_name[name] for name in group_spec["moving"]], dtype=np.int32
+    )
+    angle_positions = tuple(
+        tuple(position_by_name[name] for name in triplet)
+        for triplet in group_spec["angles"]
+    )
+
+    predicted = atom_xyz[:, group_idx, :]
+    target = _template_on_predicted_axis(
+        predicted=predicted,
+        template=template,
+        parent_position=parent_position,
+        anchor_position=anchor_position,
+        reference_position=int(moving_positions[0]),
+    )
+    current_angles = _angles_degrees(predicted, angle_positions)
+    target_angles = _angles_degrees(target, angle_positions)
+    maximum_error = np.max(np.abs(current_angles - target_angles), axis=1)
+    needs_fix = maximum_error > np.float32(angle_threshold_degrees)
+
+    moving_atom_idx = group_idx[moving_positions]
+    current_moving = atom_xyz[:, moving_atom_idx, :]
+    target_moving = target[:, moving_positions, :]
+    weight = np.float32(alpha) * needs_fix[:, None, None].astype(np.float32)
+    atom_xyz[:, moving_atom_idx, :] = (
+        (1.0 - weight) * current_moving + weight * target_moving
+    )
+
+    # Cartesian blending can shorten a bond when current and ideal directions
+    # differ strongly. Restore only the bonds inside this rigid group, moving
+    # downstream atoms together so the newly improved angles are retained.
+    active = needs_fix & (np.float32(alpha) > 0.0)
+    bond_lookup = {
+        _bond_key(first, second): np.float32(length)
+        for (first, second), length in ff14sb_sidechain_bond_lengths[resname].items()
+    }
+    for parent_name, child_name, downstream_names in group_spec["bond_steps"]:
+        parent_idx = group_idx[position_by_name[parent_name]]
+        child_idx = group_idx[position_by_name[child_name]]
+        ideal = bond_lookup[_bond_key(parent_name, child_name)]
+        vector = atom_xyz[:, child_idx, :] - atom_xyz[:, parent_idx, :]
+        distance = np.linalg.norm(vector, axis=1, keepdims=True)
+        target_child = (
+            atom_xyz[:, parent_idx, :]
+            + vector * (ideal / np.maximum(distance, np.float32(1e-8)))
+        )
+        delta = target_child - atom_xyz[:, child_idx, :]
+        for downstream_name in downstream_names:
+            downstream_idx = group_idx[position_by_name[downstream_name]]
+            atom_xyz[:, downstream_idx, :] = np.where(
+                active[:, None],
+                atom_xyz[:, downstream_idx, :] + delta,
+                atom_xyz[:, downstream_idx, :],
+            )
+    return atom_xyz, int(np.count_nonzero(needs_fix)), maximum_error
+
+
+def _correction_weight(err, threshold, soft, alpha, smooth_width):
+    """Return a vectorized correction weight with the configured dead zone."""
+    needs_fix = err > np.float32(threshold)
+    if not soft:
+        return needs_fix.astype(np.float32), needs_fix
+    if smooth_width > 0.0:
+        u = np.clip(
+            (err - np.float32(threshold)) / np.float32(smooth_width),
+            0.0,
+            1.0,
+        )
+        turn_on = 3.0 * u * u - 2.0 * u * u * u
+    else:
+        turn_on = needs_fix.astype(np.float32)
+    return np.float32(alpha) * turn_on, needs_fix
+
+
+def correct_ring_link_bonds(
+    atom_xyz,
+    resname,
+    atom_names,
+    ring_idx,
+    threshold,
+    soft=False,
+    alpha=0.2,
+    smooth_width=0.05,
+    eps=1e-8,
+):
+    """Repair bonds linking a rigid aromatic ring to external atoms.
+
+    The whole fitted ring is translated for CB-CG, so the template geometry is
+    preserved. Terminal substituents such as TYR OH are moved independently.
+    """
+    atom_to_idx = {name: idx for idx, name in enumerate(atom_names)}
+    bond_lookup = {
+        _bond_key(a, b): float(length)
+        for (a, b), length in ff14sb_sidechain_bond_lengths.get(resname, {}).items()
+    }
+    corrected = 0
+
+    if "CB" in atom_to_idx and "CG" in atom_to_idx:
+        ideal = bond_lookup.get(_bond_key("CB", "CG"))
+        if ideal is not None:
+            anchor = atom_to_idx["CB"]
+            moving = atom_to_idx["CG"]
+            vec = atom_xyz[:, moving, :] - atom_xyz[:, anchor, :]
+            dist = np.sqrt(np.sum(vec * vec, axis=1, keepdims=True))
+            err = np.abs(dist - np.float32(ideal))
+            weight, needs_fix = _correction_weight(
+                err, threshold, soft, alpha, smooth_width
+            )
+            valid = dist > np.float32(eps)
+            apply = needs_fix & valid
+            target = (
+                atom_xyz[:, anchor, :]
+                + vec * (np.float32(ideal) / (dist + np.float32(eps)))
+            )
+            delta = weight * (target - atom_xyz[:, moving, :])
+            for idx in ring_idx:
+                atom_xyz[:, idx, :] = np.where(
+                    apply,
+                    atom_xyz[:, idx, :] + delta,
+                    atom_xyz[:, idx, :],
+                )
+            corrected += int(np.count_nonzero(apply))
+
+    if resname == "TYR" and "CZ" in atom_to_idx and "OH" in atom_to_idx:
+        ideal = bond_lookup.get(_bond_key("CZ", "OH"))
+        if ideal is not None:
+            anchor = atom_to_idx["CZ"]
+            moving = atom_to_idx["OH"]
+            vec = atom_xyz[:, moving, :] - atom_xyz[:, anchor, :]
+            dist = np.sqrt(np.sum(vec * vec, axis=1, keepdims=True))
+            err = np.abs(dist - np.float32(ideal))
+            weight, needs_fix = _correction_weight(
+                err, threshold, soft, alpha, smooth_width
+            )
+            valid = dist > np.float32(eps)
+            apply = needs_fix & valid
+            target = (
+                atom_xyz[:, anchor, :]
+                + vec * (np.float32(ideal) / (dist + np.float32(eps)))
+            )
+            atom_xyz[:, moving, :] = np.where(
+                apply,
+                atom_xyz[:, moving, :]
+                + weight * (target - atom_xyz[:, moving, :]),
+                atom_xyz[:, moving, :],
+            )
+            corrected += int(np.count_nonzero(apply))
+
+    return atom_xyz, corrected
+
 # -------------------------
 # Load arrays
 # -------------------------
@@ -951,6 +1296,30 @@ else:
     ring_template_origin = {}
     ring_fix_residues = []
 
+if apply_functional_group_fix:
+    functional_group_idx_by_res, functional_group_missing_by_res = build_ring_index_map(
+        atom_order=ATOM_ORDER,
+        ring_atoms_by_res=FUNCTIONAL_GROUP_ATOMS_BY_RES,
+    )
+    (
+        functional_group_templates_by_res,
+        functional_group_template_origin,
+        functional_group_template_errors,
+    ) = build_ring_templates_from_ccd(
+        ring_atoms_by_res=FUNCTIONAL_GROUP_ATOMS_BY_RES,
+        cache_dir=ring_template_cache_dir,
+    )
+    functional_group_fix_residues = sorted(
+        set(functional_group_idx_by_res).intersection(functional_group_templates_by_res)
+    )
+else:
+    functional_group_idx_by_res = {}
+    functional_group_missing_by_res = {}
+    functional_group_templates_by_res = {}
+    functional_group_template_origin = {}
+    functional_group_template_errors = {}
+    functional_group_fix_residues = []
+
 # -------------------------
 # Denormalise helper
 # -------------------------
@@ -976,6 +1345,10 @@ k = 0            # bead-group index (0..M-1)
 corrected_residues = 0
 corrected_bond_targets = 0
 ring_corrected_residues = 0
+ring_link_corrections = 0
+functional_group_corrected_residues = 0
+functional_group_corrected_instances = 0
+functional_group_max_angle_errors = []
 
 for i, res in enumerate(sequence):
     n_atoms, groups = no_Atoms_AA[res]
@@ -1069,8 +1442,42 @@ for i, res in enumerate(sequence):
                 template=ring_templates_by_res[res],
                 alpha=ring_fix_alpha,
             )
+            if apply_bond_fix:
+                ordered_atom_names = []
+                for bead_num in sorted(ATOM_ORDER[res].keys()):
+                    ordered_atom_names.extend(ATOM_ORDER[res][bead_num])
+                atom_xyz, corrected_links = correct_ring_link_bonds(
+                    atom_xyz=atom_xyz,
+                    resname=res,
+                    atom_names=ordered_atom_names,
+                    ring_idx=ring_idx,
+                    threshold=bond_fix_threshold,
+                    soft=bond_fix_soft,
+                    alpha=bond_fix_alpha,
+                    smooth_width=bond_fix_smooth_width,
+                )
+                ring_link_corrections += corrected_links
             residue_out = atom_xyz.reshape(N, -1)
             ring_corrected_residues += 1
+
+    if apply_functional_group_fix and res in functional_group_templates_by_res:
+        group_idx = functional_group_idx_by_res.get(res, None)
+        if group_idx is not None and group_idx.size > 0:
+            atom_xyz = residue_out.reshape(N, -1, 3)
+            atom_xyz, corrected_instances, maximum_errors = functional_group_correct_residue(
+                atom_xyz=atom_xyz,
+                group_idx=group_idx,
+                template=functional_group_templates_by_res[res],
+                resname=res,
+                group_spec=FUNCTIONAL_GROUPS_BY_RES[res],
+                angle_threshold_degrees=functional_group_angle_threshold,
+                alpha=functional_group_fix_alpha,
+            )
+            residue_out = atom_xyz.reshape(N, -1)
+            functional_group_corrected_instances += corrected_instances
+            if corrected_instances > 0:
+                functional_group_corrected_residues += 1
+            functional_group_max_angle_errors.extend(maximum_errors.tolist())
 
     all_atoms_out[:, aa_ptr:end_aa] = residue_out
     aa_ptr = end_aa
@@ -1097,7 +1504,9 @@ if apply_bond_fix:
     print("Bond correction dead-zone threshold (A):", bond_fix_threshold)
     if bond_fix_soft:
         print("Soft alpha:", bond_fix_alpha, "smooth width (A):", bond_fix_smooth_width)
-    print("Non-ring-only:", bond_fix_non_ring_only)
+    print("Skip aromatic ring-core bonds:", bond_fix_non_ring_only)
+    if apply_ring_fix:
+        print("Post-template ring-link corrections:", ring_link_corrections)
 else:
     print("Hard bond correction: disabled (--no-bond-fix)")
 
@@ -1138,3 +1547,44 @@ if apply_ring_fix:
         print("Ring index-map warnings:", missing_msg)
 else:
     print("Ring correction: disabled (use --ring-fix to enable)")
+
+if apply_functional_group_fix:
+    print(
+        "Functional-group correction: enabled; residues corrected =",
+        functional_group_corrected_residues,
+        "frame/residue instances =",
+        functional_group_corrected_instances,
+    )
+    print("Functional-group correction alpha:", functional_group_fix_alpha)
+    print(
+        "Functional-group angle threshold (degrees):",
+        functional_group_angle_threshold,
+    )
+    print("Functional-group residues with CCD templates:", functional_group_fix_residues)
+    print("Functional-group CCD cache dir:", ring_template_cache_dir)
+    origin_msg = ", ".join(
+        f"{res}:{functional_group_template_origin.get(res, 'missing')}"
+        for res in sorted(FUNCTIONAL_GROUP_ATOMS_BY_RES)
+    )
+    print("Functional-group template origin by residue:", origin_msg)
+    if functional_group_max_angle_errors:
+        print(
+            "Functional-group pre-fix max angle error (degrees): median=",
+            float(np.median(functional_group_max_angle_errors)),
+            "max=",
+            float(np.max(functional_group_max_angle_errors)),
+        )
+    if functional_group_template_errors:
+        error_msg = "; ".join(
+            f"{res}={msg}"
+            for res, msg in sorted(functional_group_template_errors.items())
+        )
+        print("Functional-group CCD warnings:", error_msg)
+    if functional_group_missing_by_res:
+        missing_msg = "; ".join(
+            f"{res} missing {','.join(missing)}"
+            for res, missing in sorted(functional_group_missing_by_res.items())
+        )
+        print("Functional-group index-map warnings:", missing_msg)
+else:
+    print("Functional-group correction: disabled")

@@ -1,5 +1,6 @@
 import argparse
 import concurrent.futures
+import math
 import os
 import subprocess
 import sys
@@ -26,12 +27,62 @@ def parse_frames(text):
 
 
 def build_cmd(args, frame, chain, expected_length):
+    if args.backbone_normalization == "fragment-local":
+        pred = args.local_pred_template.format(
+            frame=frame, chain=chain, pdb=args.pdb_name
+        )
+        actual = args.local_actual_template.format(
+            frame=frame, chain=chain, pdb=args.pdb_name
+        )
+        local_range = args.local_range_template.format(
+            frame=frame, chain=chain, pdb=args.pdb_name
+        )
+        local_frame = args.local_frame_template.format(
+            frame=frame, chain=chain, pdb=args.pdb_name
+        )
+
+        files = [pred, local_range, local_frame]
+        if not args.cg_only:
+            files.append(actual)
+        missing = [f for f in files if not Path(f).exists()]
+        if missing:
+            return None, missing
+
+        actual_arg = "-" if args.cg_only else actual
+        cmd = [
+            sys.executable,
+            args.local_reverse_script,
+            pred,
+            actual_arg,
+            local_range,
+            local_frame,
+            str(chain),
+            args.pdb_name,
+            str(frame),
+            str(expected_length),
+        ]
+        return cmd, None
+
+    # Keep the established MinMax command and filenames unchanged by default.
     pred = args.pred_template.format(frame=frame, chain=chain, pdb=args.pdb_name)
     actual = args.actual_template.format(frame=frame, chain=chain, pdb=args.pdb_name)
     cmin = args.custom_min_template.format(frame=frame, chain=chain, pdb=args.pdb_name)
     crange = args.custom_range_template.format(frame=frame, chain=chain, pdb=args.pdb_name)
+    window_aggregation = getattr(args, "backbone_window_aggregation", "mean")
+    gate_threshold = getattr(args, "backbone_cg_gate_threshold", 3.0)
 
     files = [pred, cmin, crange]
+    feature = None
+    if window_aggregation == "cg-gated":
+        feature_template = getattr(
+            args,
+            "feature_template",
+            "train_feat_B{frame}_{pdb}_chain{chain}.npy",
+        )
+        feature = feature_template.format(
+            frame=frame, chain=chain, pdb=args.pdb_name
+        )
+        files.append(feature)
     if not args.cg_only:
         files.append(actual)
     missing = [f for f in files if not Path(f).exists()]
@@ -52,6 +103,21 @@ def build_cmd(args, frame, chain, expected_length):
         str(frame),
         str(expected_length),
     ]
+    if window_aggregation == "cg-gated":
+        cmd.extend(
+            [
+                "--window-aggregation",
+                "cg-gated",
+                "--feature",
+                feature,
+                "--cg-gate-threshold",
+                str(gate_threshold),
+            ]
+        )
+    cmd.extend([
+        "--window-layout",
+        args.backbone_window_layout,
+    ])
     return cmd, None
 
 
@@ -65,8 +131,42 @@ def run_one(cmd, verbose):
 
 def build_arg_parser():
     default_reverse_script = str(Path(__file__).with_name("new_reverse_scaling.py"))
+    default_local_reverse_script = str(
+        Path(__file__).with_name("local_frame_reverse_scaling.py")
+    )
     parser = argparse.ArgumentParser(
-        description="Run new_reverse_scaling.py for many frames/chains in parallel."
+        description="Reverse-scale backbone outputs for many frames/chains in parallel."
+    )
+    parser.add_argument(
+        "--backbone-normalization",
+        choices=("minmax", "fragment-local"),
+        default="minmax",
+        help="Backbone coordinate representation. MinMax remains the default.",
+    )
+    parser.add_argument(
+        "--backbone-window-layout",
+        choices=("end-aligned", "sliding"),
+        default="end-aligned",
+        help=(
+            "Backbone window placement. 'sliding' restores legacy stride-1 "
+            "overlap (default: end-aligned)."
+        ),
+    )
+    parser.add_argument(
+        "--backbone-window-aggregation",
+        choices=("mean", "cg-gated"),
+        default="mean",
+        help=(
+            "How overlapping minmax windows are combined. 'cg-gated' rejects "
+            "windows whose median predicted CA-to-CG distance exceeds the gate "
+            "threshold (default: mean)."
+        ),
+    )
+    parser.add_argument(
+        "--backbone-cg-gate-threshold",
+        type=float,
+        default=3.0,
+        help="Maximum median CA-to-CG distance in Angstrom for a window (default: 3.0).",
     )
     parser.add_argument("--pdb-name", required=True, help="PDB tag used in filename templates.")
     parser.add_argument(
@@ -82,7 +182,12 @@ def build_arg_parser():
     parser.add_argument(
         "--reverse-script",
         default=default_reverse_script,
-        help="Path to new_reverse_scaling.py",
+        help="Path to the MinMax reverse-scaling script.",
+    )
+    parser.add_argument(
+        "--local-reverse-script",
+        default=default_local_reverse_script,
+        help="Path to the fragment-local reverse-scaling script.",
     )
     parser.add_argument(
         "--pred-template",
@@ -105,6 +210,31 @@ def build_arg_parser():
         help="custom_range filename template.",
     )
     parser.add_argument(
+        "--feature-template",
+        default="train_feat_B{frame}_{pdb}_chain{chain}.npy",
+        help="Normalized CG feature filename template used by cg-gated aggregation.",
+    )
+    parser.add_argument(
+        "--local-pred-template",
+        default="LOCAL_yhat_frame_{frame}_chain_{chain}.npy",
+        help="Fragment-local prediction filename template.",
+    )
+    parser.add_argument(
+        "--local-actual-template",
+        default="train_LAB_local_B{frame}_{pdb}_chain{chain}.npy",
+        help="Fragment-local actual/label filename template.",
+    )
+    parser.add_argument(
+        "--local-range-template",
+        default="local_range_B{frame}_{pdb}_chain{chain}.npy",
+        help="Fragment-local isotropic range filename template.",
+    )
+    parser.add_argument(
+        "--local-frame-template",
+        default="local_frame_B{frame}_{pdb}_chain{chain}.npz",
+        help="Fragment-local R/O frame archive filename template.",
+    )
+    parser.add_argument(
         "--jobs",
         type=int,
         default=8,
@@ -124,7 +254,18 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    parser = build_arg_parser()
+    args = parser.parse_args()
+    if (
+        not math.isfinite(args.backbone_cg_gate_threshold)
+        or args.backbone_cg_gate_threshold <= 0.0
+    ):
+        parser.error("--backbone-cg-gate-threshold must be finite and positive")
+    if args.backbone_window_aggregation == "cg-gated":
+        if args.backbone_normalization != "minmax":
+            parser.error("cg-gated aggregation requires --backbone-normalization minmax")
+        if args.backbone_window_layout != "sliding":
+            parser.error("cg-gated aggregation requires --backbone-window-layout sliding")
     chain_lengths = parse_chain_lengths(args.chain_lengths)
     frames = parse_frames(args.frames)
 
@@ -153,7 +294,9 @@ def main():
             rc, out, err = fut.result()
             if rc != 0:
                 failures.append((frame, chain, rc, err, out))
-            elif args.verbose and out.strip():
+            elif out.strip() and (
+                args.verbose or args.backbone_window_aggregation == "cg-gated"
+            ):
                 print(f"[frame={frame} chain={chain}] {out.strip()}")
 
     if skipped:
